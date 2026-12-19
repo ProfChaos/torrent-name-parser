@@ -18,6 +18,30 @@ func TestParser_GetTitle(t *testing.T) {
 			title: "Boruto - Naruto Next Generations",
 		},
 		{
+			name:  "doctor_who_2005.8x12.death_in_heaven.720p_hdtv_x264-fov",
+			title: "doctor who 2005",
+		},
+		{
+			name:  "show_name_s01e01_720p_hdtv_x264-grp",
+			title: "show name",
+		},
+		{
+			name:  "S01E05.720p.HDTV.x264-GRP",
+			title: "",
+		},
+		{
+			name:  "Black Lagoon (Seasons 1-2 + OVAs) (BD 1080p)(HEVC x265 10bit)(Dual-Audio)(Eng-Subs)-Judas[TGx]",
+			title: "Black Lagoon",
+		},
+		{
+			name:  "movie_2019_1080p_bluray_x264-grp",
+			title: "movie",
+		},
+		{
+			name:  "blade_runner_2049_2017_1080p_bluray_x264-grp",
+			title: "blade runner 2049",
+		},
+		{
 			name:  "American.Dad.S17E17.720p.WEBRip.x264-BAE.mkv",
 			title: "American Dad",
 		},

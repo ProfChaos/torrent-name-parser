@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
-	"time"
 )
 
 var (
@@ -89,26 +88,16 @@ type parser struct {
 }
 
 type index struct {
-	Name  string
-	Start int
-	End   int
+	Name       string
+	Start      int
+	End        int
+	MatchStart int
+	MatchEnd   int
 }
 
 func ParseName(name string) (Torrent, error) {
 	p := &parser{Name: name, MatchedIndicies: map[string]index{}, LowestIndex: len(name)}
 	return p.Parse()
-}
-
-func DebugParser(name string) {
-	p := &parser{Name: name, MatchedIndicies: map[string]index{}, LowestIndex: len(name)}
-
-	start := time.Now()
-	p.Parse()
-	fmt.Printf("Parsing took %s\n", time.Since(start))
-
-	for _, index := range p.MatchedIndicies {
-		fmt.Printf("%s\033[34m%s\033[0m%s | \033[34m%s\033[0m\n", name[:index.Start], name[index.Start:index.End], name[index.End:], index.Name)
-	}
 }
 
 func (p *parser) Parse() (Torrent, error) {
@@ -186,7 +175,7 @@ func (p *parser) MatchedRange(start, end int) bool {
 }
 
 func (p *parser) AddMatchedIndex(attr string, loc []int) {
-	p.MatchedIndicies[attr] = index{Name: attr, Start: loc[0], End: loc[1]}
+	p.MatchedIndicies[attr] = index{Name: attr, Start: loc[0], End: loc[1], MatchStart: loc[0], MatchEnd: loc[1]}
 }
 
 func (p *parser) FindBoolean(attr string, rx *regexp.Regexp) bool {
@@ -339,28 +328,40 @@ func (p *parser) parseNumbers(attr string, loc [][]int, options FindNumbersOptio
 }
 
 func (p *parser) shouldReturnNil(name string, loc []int) ([]string, bool) {
-	length := len(loc)
-	if length == 0 {
+	if len(loc) == 0 {
 		return nil, true
 	}
 
-	if length > 1 && p.MatchedRange(loc[length-2], loc[length-1]) {
+	// If we don't have any groups in the regex use the whole match, otherwise
+	// use the groups that took part in the match
+	spans := [][]int{loc[:2]}
+	if len(loc) > 2 {
+		spans = spans[:0]
+		for i := 2; i < len(loc); i += 2 {
+			if loc[i] >= 0 {
+				spans = append(spans, loc[i:i+2])
+			}
+		}
+		if len(spans) == 0 {
+			return nil, true
+		}
+	}
+
+	last := spans[len(spans)-1]
+	if p.MatchedRange(last[0], last[1]) {
 		return nil, true
 	}
 
 	p.setLowestIndex(loc[0])
 
-	matches := make([]string, 0)
-	// If we don't have any groups in the regex
-	if length == 2 {
-		matches = append(matches, p.Name[loc[0]:loc[1]])
-		p.AddMatchedIndex(name, []int{loc[0], loc[1]})
-	} else {
-		// Support for multiple groups
-		for i := 2; i < length; i += 2 {
-			matches = append(matches, p.Name[loc[i]:loc[i+1]])
-			p.AddMatchedIndex(name, []int{loc[i], loc[i+1]})
+	matches := make([]string, 0, len(spans))
+	for i, span := range spans {
+		matches = append(matches, p.Name[span[0]:span[1]])
+		key := name
+		if i < len(spans)-1 {
+			key = name + "#" + strconv.Itoa(i)
 		}
+		p.MatchedIndicies[key] = index{Name: name, Start: span[0], End: span[1], MatchStart: loc[0], MatchEnd: loc[1]}
 	}
 
 	return matches, false

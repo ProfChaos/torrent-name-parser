@@ -3,6 +3,7 @@ package torrentparser
 import (
 	"regexp"
 	"slices"
+	"strings"
 )
 
 var (
@@ -10,8 +11,8 @@ var (
 	remasterGeneral  = regexp.MustCompile(`(?i)\bRemaster(?:ed)?\b`)
 	hardcodedGeneral = regexp.MustCompile(`(?i)\b(?:HC|HARDCODED)\b`)
 	regionGeneral    = regexp.MustCompile(`(?i)\bdvd(R[0-9])\b`)
-	containerGeneral = regexp.MustCompile(`(?i)\.(MKV|AVI|MP4)$`)
-	hdrGeneral       = regexp.MustCompile(`(?i)\b(?:hdr(?:10)?|dv)\b`)
+	containerGeneral = regexp.MustCompile(`(?i)\.(mkv|avi|mp4|m4v|m2ts|webm|wmv|mov|mpe?g|flv|ogm)$`)
+	hdrGeneral       = regexp.MustCompile(`(?i)\b(?:hdr10\+|(?:hdr10plus|hdr10|hdr|hlg|dv|dovi|dolby[. ]?vision)\b)`)
 	repackGeneral    = regexp.MustCompile(`(?i)\b(?:repack|rerip)\b`)
 	extendedGeneral  = regexp.MustCompile(`(?i)\bextended\b`)
 	properGeneral    = regexp.MustCompile(`(?i)\bproper\b`)
@@ -35,27 +36,34 @@ func (p *parser) GetRegion() string {
 }
 
 func (p *parser) GetContainer() string {
-	return p.FindString("container", containerGeneral, FindStringOptions{})
+	return p.FindString("container", containerGeneral, FindStringOptions{Handler: strings.ToLower})
 }
 
 func (p *parser) Hdr() ([]string, bool) {
-	isHDR := false
-	return p.FindStrings("hdr", hdrGeneral, FindStringsOptions{
-		Handler: func(s []string) []string {
-			if len(s) > 0 {
-				isHDR = true
-			}
-			pos := slices.Index(s, "HDR")
-			if pos != -1 {
-				if len(s) == 1 {
-					return nil
-				}
+	matches := p.FindStrings("hdr", hdrGeneral, FindStringsOptions{})
+	if len(matches) == 0 {
+		return nil, false
+	}
 
-				return slices.Delete(s, pos, pos+1)
-			}
-			return s
-		},
-	}), isHDR
+	var types []string
+	for _, match := range matches {
+		hdrType := normalizeHdr(match)
+		if hdrType != "HDR" && !slices.Contains(types, hdrType) {
+			types = append(types, hdrType)
+		}
+	}
+	return types, true
+}
+
+func normalizeHdr(s string) string {
+	switch s = strings.ToUpper(s); s {
+	case "DOVI", "DOLBYVISION", "DOLBY.VISION", "DOLBY VISION":
+		return "DV"
+	case "HDR10PLUS":
+		return "HDR10+"
+	default:
+		return s
+	}
 }
 
 func (p *parser) Repack() bool {

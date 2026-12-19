@@ -7,6 +7,8 @@ import (
 
 var (
 	akaTitle = regexp.MustCompile(`(?i)(?:\baka\b)(.+)`)
+
+	titleSeparators = strings.NewReplacer(".", " ", "_", " ")
 )
 
 func (p *parser) GetTitles() (string, string) {
@@ -15,8 +17,8 @@ func (p *parser) GetTitles() (string, string) {
 	if p.LowestWasZero {
 		startIndex := 0
 		for _, r := range p.MatchedIndicies {
-			if r.Start == 0 {
-				startIndex = r.End
+			if r.MatchStart == 0 && r.MatchEnd > startIndex {
+				startIndex = r.MatchEnd
 			}
 		}
 		stopIndex := p.LowestIndex
@@ -30,9 +32,9 @@ func (p *parser) GetTitles() (string, string) {
 		title = p.Name[0:p.LowestIndex]
 	}
 
-	title = strings.ReplaceAll(title, ".", " ")
-	title = strings.ReplaceAll(title, "  ", " ")
-	title = strings.Trim(title, " ")
+	title = strings.Join(strings.Fields(titleSeparators.Replace(title)), " ")
+	// A match inside brackets leaves the opening bracket at the end of the title
+	title = strings.TrimRight(title, " -([{")
 
 	loc := akaTitle.FindStringSubmatchIndex(title)
 	if len(loc) > 3 {

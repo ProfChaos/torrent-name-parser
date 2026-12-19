@@ -36,6 +36,14 @@ func TestParser_GetSeason(t *testing.T) {
 			want: 3,
 		},
 		{
+			name: "S01E05.720p.HDTV.x264-GRP",
+			want: 1,
+		},
+		{
+			name: "show_name_s02e01_720p_hdtv_x264-grp",
+			want: 2,
+		},
+		{
 			name: "FakeShow.S01.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-NOGRP",
 			want: 1,
 		},
@@ -145,6 +153,14 @@ func TestParser_GetEpisode(t *testing.T) {
 		{
 			name: "The Simpsons S28E21 720p HDTV x264-AVS",
 			want: 21,
+		},
+		{
+			name: "One.Piece.S01E100.1080p.WEB.x264-GRP",
+			want: 100,
+		},
+		{
+			name: "Show.S01E05.720p.HDTV.x264-GRP",
+			want: 5,
 		},
 
 		{

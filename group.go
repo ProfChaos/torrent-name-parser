@@ -8,8 +8,10 @@ import (
 var (
 	groupDZon3        = regexp.MustCompile(`(?i)D-Z0N3`)
 	groupEnd          = regexp.MustCompile(`(?i)- ?([^\-. ]+)(?:\.\w+)?$`)
-	groupStart        = regexp.MustCompile(`(?i)^(\w+-)`)
-	groupBracketStart = regexp.MustCompile(`(?i)^(\[[^\]]+\])`)
+	groupStart        = regexp.MustCompile(`(?i)^(\w+)-`)
+	groupBracketStart = regexp.MustCompile(`(?i)^\[([^\]]+)\]`)
+
+	groupEndTags = map[string]bool{"dl": true, "rip": true, "ray": true, "hd": true, "audio": true, "subs": true}
 )
 
 func (p *parser) GetGroup() string {
@@ -17,32 +19,23 @@ func (p *parser) GetGroup() string {
 	if group != "" {
 		return group
 	}
-	group = p.FindString("group", groupEnd, FindStringOptions{
-		Handler: func(str string) string {
-			name := strings.TrimPrefix(str, "-")
-			name = strings.TrimPrefix(name, " ")
-			return name
-		},
-	})
-	if group != "" {
-		return group
+
+	if !p.endsWithTag() {
+		group = p.FindString("group", groupEnd, FindStringOptions{})
+		if group != "" {
+			return group
+		}
+
+		group = p.FindString("group", groupStart, FindStringOptions{})
+		if group != "" {
+			return group
+		}
 	}
 
-	group = p.FindString("group", groupStart, FindStringOptions{
-		Handler: func(str string) string {
-			return strings.TrimSuffix(str, "-")
-		},
-	})
-	if group != "" {
-		return group
-	}
+	return p.FindString("group", groupBracketStart, FindStringOptions{})
+}
 
-	group = p.FindString("group", groupBracketStart, FindStringOptions{
-		Handler: func(str string) string {
-			name := strings.TrimPrefix(str, "[")
-			name = strings.TrimSuffix(name, "]")
-			return name
-		},
-	})
-	return group
+func (p *parser) endsWithTag() bool {
+	loc := groupEnd.FindStringSubmatchIndex(p.Name)
+	return loc != nil && groupEndTags[strings.ToLower(p.Name[loc[2]:loc[3]])]
 }

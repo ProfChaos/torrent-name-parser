@@ -2,6 +2,7 @@ package torrentparser
 
 import (
 	"reflect"
+	"regexp"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -688,5 +689,69 @@ func TestParseNumber(t *testing.T) {
 		return i + 1
 	}}); got != 2020 {
 		t.Errorf("parser.parseNumber() = %v, want %v", got, 2020)
+	}
+}
+
+var benchCorpus = []string{
+	"The Simpsons S28E21 720p HDTV x264-AVS",
+	"breaking.bad.s01e01.720p.bluray.x264-reward",
+	"Star.Wars.Episode.IX.The.Rise.of.Skywalker.2019.2160p.WEB-DL.DDP5.1.Atmos.HEVC-BLUTONiUM.mkv",
+	"Friends.Complete.Series.S01-S10.720p.BluRay.2CH.x265.HEVC-PSA",
+	"Gold 2016 1080p BluRay DTS-HD MA 5 1 x264-HDH",
+	"Rain Man 1988 REMASTERED 1080p BRRip x264 AAC-m2g",
+	"Jimmy Kimmel 2017 05 03 720p HDTV DD5 1 MPEG2-CTL",
+	"Detroit.2017.BDRip.MD.GERMAN.x264-SPECTRE",
+	"Black Lagoon (Seasons 1-2 + OVAs) (BD 1080p)(HEVC x265 10bit)(Dual-Audio)(Eng-Subs)-Judas[TGx]",
+	"The Simpsons - Complete Seasons S01 to S28 (1080p, 720p, DVDRip)",
+	"doctor_who_2005.8x12.death_in_heaven.720p_hdtv_x264-fov",
+	"Annabelle.2014.1080p.PROPER.HC.WEBRip.x264.AAC.2.0-RARBG",
+	"UFC 187 PPV 720P HDTV X264-KYR",
+	"[BlurayDesuYo] Shingeki no Kyojin (Season 3) 38 (BD 1920x1080 10bit FLAC) [619BE7E0].mkv",
+	"Dune.Part.Two.2024.2160p.WEB-DL.DDP5.1.Atmos.DV.HDR10.H.265-FLUX",
+	"Oppenheimer.2023.2160p.UHD.BluRay.REMUX.HDR10.HEVC.TrueHD.7.1.Atmos-FGT",
+	"The.Bear.S03E01.1080p.WEB.H264-SuccessfulCrab",
+	"Shogun.2024.S01E05.2160p.DSNP.WEB-DL.DDP5.1.AV1-GRP",
+	"The.Dark.Knight.2008.1080p.BluRay.REMUX.VC-1.DTS-HD.MA.5.1-GRP",
+	"Pulp Fiction 1994 DVDRip XviD AC3-GRP",
+	"The.Daily.Show.2024.03.14.720p.WEB.h264-EDITH",
+	"Blade.Runner.2049.2017.EXTENDED.UNRATED.1080p.BluRay.x264-TERMINAL",
+}
+
+func BenchmarkParseName(b *testing.B) {
+	b.ReportAllocs()
+	for i := 0; b.Loop(); i++ {
+		_, _ = ParseName(benchCorpus[i%len(benchCorpus)])
+	}
+}
+
+func TestFindStringOptionalGroup(t *testing.T) {
+	tests := []struct {
+		name string
+		rx   *regexp.Regexp
+		want string
+	}{
+		{name: "b", rx: regexp.MustCompile(`(a)?(b)`), want: "b"},
+		{name: "ab", rx: regexp.MustCompile(`(a)?(b)`), want: "b"},
+		{name: "b", rx: regexp.MustCompile(`(a)?`), want: ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.rx.String()+" "+tt.name, func(t *testing.T) {
+			p := parser{Name: tt.name, MatchedIndicies: map[string]index{}, LowestIndex: len(tt.name)}
+			if got := p.FindString("test", tt.rx, FindStringOptions{}); got != tt.want {
+				t.Errorf("parser.FindString() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFindStringRecordsAllGroups(t *testing.T) {
+	p := parser{Name: "ab", MatchedIndicies: map[string]index{}, LowestIndex: 2}
+	p.FindString("test", regexp.MustCompile(`(a)(b)`), FindStringOptions{})
+
+	if !p.MatchedRange(0, 1) {
+		t.Errorf("parser.MatchedRange(0, 1) = false, want true for first group")
+	}
+	if !p.MatchedRange(1, 2) {
+		t.Errorf("parser.MatchedRange(1, 2) = false, want true for last group")
 	}
 }

@@ -2,6 +2,7 @@ package torrentparser
 
 import (
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -16,27 +17,51 @@ var (
 	// Season list matches a substring list of seasons (ie, 1,2,3,4,5)
 	seasonList = regexp.MustCompile(`(?i)(?:(?:\bthe\W)?\bcomplete\W)?(?:seasons?|[Сс]езони?|temporadas?)[. ]?[-:]?[. ]?[([]?((?:\d{1,2}[., /\\&]+)+\d{1,2}\b)[)\]]?`)
 
-	seasonGeneral  = regexp.MustCompile(`(?i)[^\w]S([0-9]{1,2})(?: ?E[0-9]{1,2})?`)
+	seasonGeneral  = regexp.MustCompile(`(?i)(?:^|[\W_])S([0-9]{1,2})(?: ?E[0-9]{1,2})?`)
 	seasonSaison   = regexp.MustCompile(`(?i)(?:\(?Saison|Season)[. _-]?([0-9]{1,2})`)
 	seasonX        = regexp.MustCompile(`(?i)[^\d]+([0-9]{1,2})x[0-9]{1,2}[^\d]+`)
-	episodeGeneral = regexp.MustCompile(`(?i)S[0-9]{1,2} ?E([0-9]{1,2})`)
+	episodeGeneral = regexp.MustCompile(`(?i)S[0-9]{1,2} ?E([0-9]{1,3})`)
 	episodeSeason  = regexp.MustCompile(`(?i)\(Season \d+\) ([0-9]{1,3})\s`)
 	episodeEpisode = regexp.MustCompile(`(?i)[ée]p(?:isode)?[. _-]?([0-9]{1,3})`)
 	episodeAnime   = regexp.MustCompile(`(?i)- ([0-9]{1,3}) (?:\[|\()`)
 	episodeX       = regexp.MustCompile(`(?i)[0-9]{1,2}x([0-9]{1,2})`)
+
+	seasonRanges = []*regexp.Regexp{seasonRange1, seasonRange2, seasonRange3}
+	seasonWords  = []string{"season", "saison", "temporada", "сезон"}
+
+	seasonListSeparators = strings.NewReplacer(
+		",", "|",
+		".", "|",
+		" ", "|",
+		"/", "|",
+		"\\", "|",
+		"&", "|",
+	)
 )
 
 func (p *parser) GetSeasons() []int {
+	// Most names have no season word, so skip the regexes that require one
+	lowerName := strings.ToLower(p.Name)
+	hasSeasonWord := slices.ContainsFunc(seasonWords, func(word string) bool {
+		return strings.Contains(lowerName, word)
+	})
+
 	// Try identify season ranges before individually defined seasons/single seasons
-	seasonList := p.FindString("seasonList", seasonList, FindStringOptions{})
-	if seasonList != "" {
-		seasons := potentialSeasonListToInts(seasonList)
-		if seasons != nil {
-			return seasons
+	if hasSeasonWord {
+		seasonList := p.FindString("seasonList", seasonList, FindStringOptions{})
+		if seasonList != "" {
+			seasons := potentialSeasonListToInts(seasonList)
+			if seasons != nil {
+				return seasons
+			}
 		}
 	}
 
-	for _, seasonRangeRX := range []*regexp.Regexp{seasonRange1, seasonRange2, seasonRange3} {
+	ranges := seasonRanges
+	if !hasSeasonWord {
+		ranges = ranges[:1]
+	}
+	for _, seasonRangeRX := range ranges {
 		seasons := p.FindNumbers("seasonRange", seasonRangeRX, FindNumbersOptions{})
 		if seasons != nil && seasons[1] > seasons[0] {
 			return intRange(seasons[0], seasons[1])
@@ -47,9 +72,11 @@ func (p *parser) GetSeasons() []int {
 	if season != nil {
 		return season
 	}
-	season = p.FindNumbers("seasonSaison", seasonSaison, FindNumbersOptions{NilValue: nil})
-	if season != nil {
-		return season
+	if hasSeasonWord {
+		season = p.FindNumbers("seasonSaison", seasonSaison, FindNumbersOptions{NilValue: nil})
+		if season != nil {
+			return season
+		}
 	}
 	return p.FindNumbers("seasonX", seasonX, FindNumbersOptions{NilValue: nil})
 }
@@ -79,16 +106,7 @@ func (p *parser) GetEpisode() int {
 // All expected delimiters are replaced with a pipe, then the string is split on the pipe
 // to normalize inconsistent use of delimiters (ie, 1, 2 & 3).
 func potentialSeasonListToInts(l string) []int {
-	r := strings.NewReplacer(
-		",", "|",
-		".", "|",
-		" ", "|",
-		"/", "|",
-		"\\", "|",
-		"&", "|",
-	)
-
-	seasonParts := strings.Split(r.Replace(l), "|")
+	seasonParts := strings.Split(seasonListSeparators.Replace(l), "|")
 	seasons := make([]int, 0)
 	for _, seasonPart := range seasonParts {
 		if seasonPart == "" {
@@ -105,7 +123,7 @@ func potentialSeasonListToInts(l string) []int {
 
 // intRange returns a slice of integers from s to e inclusive.
 func intRange(s, e int) []int {
-	var r []int
+	r := make([]int, 0, max(e-s+1, 0))
 	for i := s; i <= e; i++ {
 		r = append(r, i)
 	}

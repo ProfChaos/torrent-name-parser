@@ -6,16 +6,15 @@ import (
 )
 
 var (
-	codecGeneral = regexp.MustCompile(`(?i)\b(?:vix|mpeg2|divx|xvid|[xh][-. ]?26[45]|avc|hevc)\b`)
+	codecGeneral = regexp.MustCompile(`(?i)(?:^|[\W_])(dvix|divx|xvid|mpeg-?[24]|vc-?1|[xh][-. ]?26[456]|avc|hevc|vvc|av1|vp[89])(?:[\W_]|$)`)
 
-	// Regex for replacing
-	codecRemove = regexp.MustCompile(`(?i)[ .-]`)
+	codecRemove = strings.NewReplacer(" ", "", ".", "", "-", "")
 )
 
 func (p *parser) GetCodec() string {
 	return p.FindString("codec", codecGeneral, FindStringOptions{
 		Handler: func(str string) string {
-			return strings.ToLower(codecRemove.ReplaceAllString(str, ""))
+			return strings.ToLower(codecRemove.Replace(str))
 		},
 	})
 }

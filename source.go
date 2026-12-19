@@ -11,9 +11,6 @@ var (
 	sourceDvd      = regexp.MustCompile(`(?i)(DVD)(?:R[0-9])?`)
 )
 
-func init() {
-}
-
 func (p *parser) GetSource() string {
 	source := p.FindString("sourceGeneral", sourceGeneral, FindStringOptions{
 		Handler: func(str string) string {
