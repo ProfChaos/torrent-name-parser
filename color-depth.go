@@ -11,4 +11,4 @@ var colorDepths = newLookup(func() map[string]any {
 	return m
 }())
 
-var colorDepthRules = []rule{lookupRule(fieldColorDepth, colorDepths)}
+var colorDepthRules = []rule{lookupRule(FieldColorDepth, colorDepths)}

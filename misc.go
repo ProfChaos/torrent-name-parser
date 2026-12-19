@@ -16,14 +16,14 @@ var (
 )
 
 var (
-	unratedRules    = []rule{flagRule(fieldUnrated, "unrated", "uncensored")}
-	remasteredRules = []rule{flagRule(fieldRemastered, "remaster", "remastered")}
-	hardcodedRules  = []rule{flagRule(fieldHardcoded, "hc", "hardcoded")}
-	repackRules     = []rule{flagRule(fieldRepack, "repack", "rerip")}
-	extendedRules   = []rule{flagRule(fieldExtended, "extended")}
-	properRules     = []rule{flagRule(fieldProper, "proper")}
-	convertRules    = []rule{flagRule(fieldConvert, "convert")}
-	hdrRules        = []rule{lookupRule(fieldHdr, hdrTypes)}
-	regionRules     = []rule{stringRule(fieldRegion, regionGeneral, nil)}
-	containerRules  = []rule{stringRule(fieldContainer, containerGeneral, strings.ToLower)}
+	unratedRules    = []rule{flagRule(FieldUnrated, "unrated", "uncensored")}
+	remasteredRules = []rule{flagRule(FieldRemastered, "remaster", "remastered")}
+	hardcodedRules  = []rule{flagRule(FieldHardcoded, "hc", "hardcoded")}
+	repackRules     = []rule{flagRule(FieldRepack, "repack", "rerip")}
+	extendedRules   = []rule{flagRule(FieldExtended, "extended")}
+	properRules     = []rule{flagRule(FieldProper, "proper")}
+	convertRules    = []rule{flagRule(FieldConvert, "convert")}
+	hdrRules        = []rule{lookupRule(FieldHdr, hdrTypes)}
+	regionRules     = []rule{stringRule(FieldRegion, regionGeneral, nil)}
+	containerRules  = []rule{stringRule(FieldContainer, containerGeneral, strings.ToLower)}
 )

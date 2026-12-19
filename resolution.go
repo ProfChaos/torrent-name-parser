@@ -35,7 +35,7 @@ func (r Resolution) Verify() bool {
 }
 
 var resolutionRules = []rule{
-	stringRule(fieldResolution, resolutionX, func(s string) string { return strings.ToLower(s) + "p" }),
-	stringRule(fieldResolution, resolutionGeneral, strings.ToLower),
-	lookupRule(fieldResolution, resolutionNames),
+	stringRule(FieldResolution, resolutionX, func(s string) string { return strings.ToLower(s) + "p" }),
+	stringRule(FieldResolution, resolutionGeneral, strings.ToLower),
+	lookupRule(FieldResolution, resolutionNames),
 }

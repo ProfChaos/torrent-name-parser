@@ -15,10 +15,10 @@ var (
 )
 
 var groupRules = []rule{
-	stringRule(fieldGroup, groupDZon3, nil),
-	unlessEndsWithTag(stringRule(fieldGroup, groupEnd, nil)),
-	unlessEndsWithTag(stringRule(fieldGroup, groupStart, nil)),
-	stringRule(fieldGroup, groupBracketStart, nil),
+	stringRule(FieldGroup, groupDZon3, nil),
+	unlessEndsWithTag(stringRule(FieldGroup, groupEnd, nil)),
+	unlessEndsWithTag(stringRule(FieldGroup, groupStart, nil)),
+	stringRule(FieldGroup, groupBracketStart, nil),
 }
 
 // unlessEndsWithTag disables r for names ending in a tag like -DL or -Rip,

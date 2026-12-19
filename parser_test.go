@@ -20,7 +20,6 @@ func TestParser_Parse(t *testing.T) {
 				Year:        2017,
 				Resolution:  "2160p",
 				ContentType: Movie,
-				Season:      -1,
 				Group:       "terminal",
 				Container:   "mkv",
 				Source:      "bluray",
@@ -34,13 +33,14 @@ func TestParser_Parse(t *testing.T) {
 				Year:        2020,
 				Resolution:  "2160p",
 				ContentType: Movie,
-				Season:      -1,
 				Group:       "TOMMY",
 				Container:   "mkv",
 				Hdr:         true,
 				Source:      "web-dl",
 				Codec:       "hevc",
-				Audio:       "DDP5.1 Atmos",
+				Audio:       AudioDDPlus,
+				Channels:    "5.1",
+				Atmos:       true,
 			},
 		},
 		{
@@ -52,7 +52,6 @@ func TestParser_Parse(t *testing.T) {
 				Source:      "bluray",
 				Codec:       "x264",
 				ContentType: Movie,
-				Season:      -1,
 				Group:       "blow",
 				Container:   "mp4",
 			},
@@ -69,7 +68,6 @@ func TestParser_Parse(t *testing.T) {
 				Audio:       "ac3",
 				ContentType: Movie,
 				Container:   "mp4",
-				Season:      -1,
 			},
 		},
 		{
@@ -77,7 +75,6 @@ func TestParser_Parse(t *testing.T) {
 			want: Torrent{
 				Title:       "sons of anarchy",
 				Resolution:  "480p",
-				Season:      5,
 				Seasons:     []int{5},
 				Episode:     10,
 				Source:      "bluray",
@@ -89,7 +86,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Color.Of.Night.Unrated.DC.VostFR.BRrip.x264",
 			want: Torrent{
-				Season:      -1,
 				Title:       "Color Of Night",
 				Unrated:     true,
 				Languages:   []string{"vostfr"},
@@ -101,7 +97,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Da Vinci Code DVDRip",
 			want: Torrent{
-				Season:      -1,
 				Title:       "Da Vinci Code",
 				Source:      "dvdrip",
 				ContentType: Movie,
@@ -110,7 +105,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Some.girls.1998.DVDRip",
 			want: Torrent{
-				Season:      -1,
 				Title:       "Some girls",
 				Source:      "dvdrip",
 				Year:        1998,
@@ -120,7 +114,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Ecrit.Dans.Le.Ciel.1954.MULTI.DVDRIP.x264.AC3-gismo65",
 			want: Torrent{
-				Season:      -1,
 				Title:       "Ecrit Dans Le Ciel",
 				Source:      "dvdrip",
 				Year:        1954,
@@ -134,7 +127,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "2019 After The Fall Of New York 1983 REMASTERED BDRip x264-GHOULS",
 			want: Torrent{
-				Season:      -1,
 				Title:       "2019 After The Fall Of New York",
 				Source:      "bdrip",
 				Remastered:  true,
@@ -147,7 +139,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Ghost In The Shell 2017 720p HC HDRip X264 AC3-EVO",
 			want: Torrent{
-				Season:      -1,
 				Title:       "Ghost In The Shell",
 				Source:      "hdrip",
 				Hardcoded:   true,
@@ -162,7 +153,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Rogue One 2016 1080p BluRay x264-SPARKS",
 			want: Torrent{
-				Season:      -1,
 				Title:       "Rogue One",
 				Source:      "bluray",
 				Year:        2016,
@@ -175,7 +165,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Desperation 2006 Multi Pal DvdR9-TBW1973",
 			want: Torrent{
-				Season:      -1,
 				Title:       "Desperation",
 				Source:      "dvd",
 				Year:        2006,
@@ -188,7 +177,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Maman, j'ai raté l'avion 1990 VFI 1080p BluRay DTS x265-HTG",
 			want: Torrent{
-				Season:      -1,
 				Title:       "Maman, j'ai raté l'avion",
 				Source:      "bluray",
 				Year:        1990,
@@ -208,7 +196,6 @@ func TestParser_Parse(t *testing.T) {
 				Resolution:  "1080p",
 				Container:   "mkv",
 				Group:       "BlurayDesuYo",
-				Season:      3,
 				Seasons:     []int{3},
 				Episode:     38,
 				ColorDepth:  "10-bit",
@@ -218,7 +205,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "[Ohys-Raws] JoJo no Kimyou na Bouken Ougon no Kaze - 33 (BS11 1280x720 x264 AAC).mp4",
 			want: Torrent{
-				Season:      -1,
 				Audio:       "aac",
 				Codec:       "x264",
 				Container:   "mp4",
@@ -232,7 +218,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "[HorribleSubs] Boruto - Naruto Next Generations - 111 [720p].mkv",
 			want: Torrent{
-				Season:      -1,
 				Container:   "mkv",
 				Episode:     111,
 				Group:       "HorribleSubs",
@@ -249,7 +234,6 @@ func TestParser_Parse(t *testing.T) {
 				Episode:     5,
 				Group:       "AVS",
 				Resolution:  "720p",
-				Season:      6,
 				Seasons:     []int{6},
 				Source:      "hdtv",
 				Title:       "Marvels Agents of S H I E L D",
@@ -259,7 +243,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "stephen.colbert.2019.02.03.conan.obrien.web.x264-cookiemonster.mkv",
 			want: Torrent{
-				Season:      -1,
 				Codec:       "x264",
 				Container:   "mkv",
 				Group:       "cookiemonster",
@@ -272,8 +255,9 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Star.Wars.Episode.IX.The.Rise.of.Skywalker.2019.2160p.WEB-DL.DDP5.1.Atmos.HEVC-BLUTONiUM.mkv",
 			want: Torrent{
-				Season:      -1,
-				Audio:       "DDP5.1 Atmos",
+				Audio:       AudioDDPlus,
+				Channels:    "5.1",
+				Atmos:       true,
 				Codec:       "hevc",
 				Year:        2019,
 				Container:   "mkv",
@@ -287,7 +271,6 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Star.Wars.Episode.7.The.Force.Awakens.2015.1080p.BluRay.DTS.x264.D-Z0N3",
 			want: Torrent{
-				Season:      -1,
 				Audio:       "dts",
 				Group:       "D-Z0N3",
 				Resolution:  "1080p",
@@ -301,13 +284,13 @@ func TestParser_Parse(t *testing.T) {
 		{
 			name: "Last.Week.Tonight.with.John.Oliver.S08E01.February.14.2021.720p.HMAX.WEB-DL.DD2.0.H.264-null.mkv",
 			want: Torrent{
-				Audio:       "DD2.0",
+				Audio:       AudioDD,
+				Channels:    "2.0",
 				Codec:       "h264",
 				Container:   "mkv",
 				Group:       "null",
 				Resolution:  "720p",
 				Episode:     1,
-				Season:      8,
 				Seasons:     []int{8},
 				Source:      "web-dl",
 				Title:       "Last Week Tonight with John Oliver",
@@ -325,9 +308,9 @@ func TestParser_Parse(t *testing.T) {
 				Container:   "mkv",
 				Source:      "web-dl",
 				Codec:       "hevc",
-				Audio:       "dts-hd",
+				Audio:       AudioDTSHD,
+				Channels:    "5.1",
 				Group:       "WATCHER",
-				Season:      -1,
 				Hdr:         true,
 			},
 		},
@@ -339,7 +322,6 @@ func TestParser_Parse(t *testing.T) {
 				Resolution:  "720p",
 				Container:   "mkv",
 				Group:       "SubsPlease",
-				Season:      -1,
 				Episode:     106,
 			},
 		},
@@ -352,8 +334,9 @@ func TestParser_Parse(t *testing.T) {
 				Group:       "TrollUHD",
 				Source:      "webrip",
 				Codec:       "x265",
-				Audio:       "DD+ Atmos",
-				Season:      1,
+				Audio:       AudioDDPlus,
+				Channels:    "5.1",
+				Atmos:       true,
 				Seasons:     []int{1},
 				Hdr:         true,
 			},
@@ -371,7 +354,6 @@ func TestParser_Parse(t *testing.T) {
 				Languages:   []string{"ita", "eng"},
 				HdrTypes:    []string{"DV"},
 				Hdr:         true,
-				Season:      -1,
 			},
 		},
 		{
@@ -382,16 +364,16 @@ func TestParser_Parse(t *testing.T) {
 				Resolution:  "1080p",
 				Codec:       "avc",
 				Group:       "NOGRP",
-				Season:      1,
 				Source:      "bluray",
-				Audio:       "dts-hd",
+				Audio:       AudioDTSHD,
+				Channels:    "5.1",
 				Seasons:     []int{1},
 			},
 		},
 		{
 			name: "Sicario 2015 PROPER 1080p BluRay DD-EX x264-TayTO.mp4",
 			want: Torrent{
-				Audio:       "DD-EX",
+				Audio:       AudioDDEX,
 				Title:       "Sicario",
 				ContentType: Movie,
 				Year:        2015,
@@ -399,7 +381,6 @@ func TestParser_Parse(t *testing.T) {
 				Codec:       "x264",
 				Group:       "TayTO",
 				Source:      "bluray",
-				Season:      -1,
 				Proper:      true,
 				Container:   "mp4",
 			},
@@ -413,10 +394,11 @@ func TestParser_Parse(t *testing.T) {
 				Container:   "mkv",
 				Source:      "web-dl",
 				Codec:       "h265",
-				Audio:       "DDP5.1 Atmos",
+				Audio:       AudioDDPlus,
+				Channels:    "5.1",
+				Atmos:       true,
 				HdrTypes:    []string{"DV", "HDR10"},
 				Hdr:         true,
-				Season:      -1,
 				Group:       "CMRG",
 				ContentType: Movie,
 			},
@@ -425,12 +407,12 @@ func TestParser_Parse(t *testing.T) {
 			name: "Chilling.Adventures.of.Sabrina.S01.1080p.NF.WEB-DL.DD5.1.x264-NTG.mp4",
 			want: Torrent{
 				Title:       "Chilling Adventures of Sabrina",
-				Season:      1,
 				Seasons:     []int{1},
 				Resolution:  "1080p",
 				Source:      "web-dl",
 				Codec:       "x264",
-				Audio:       "DD5.1",
+				Audio:       AudioDD,
+				Channels:    "5.1",
 				Group:       "NTG",
 				ContentType: TV,
 				Container:   "mp4",
@@ -447,7 +429,6 @@ func TestParser_Parse(t *testing.T) {
 				Group:       "DEPTH",
 				Container:   "mkv",
 				ContentType: Movie,
-				Season:      -1,
 			},
 		},
 		{
@@ -455,7 +436,6 @@ func TestParser_Parse(t *testing.T) {
 			want: Torrent{
 				Title:       "2001 A Space Odyssey",
 				ContentType: Movie,
-				Season:      -1,
 				Container:   "mkv",
 			},
 		},
@@ -506,7 +486,7 @@ func TestContentType(t *testing.T) {
 func TestTorrentScanAndValue(t *testing.T) {
 	var torrent Torrent
 
-	jsonStr := `{"title":"Pirates of the Caribbean Dead Mans Chest","alternativeTitle":"","contentType":0,"year":0,"resolution":"4k","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"region":"","container":"mkv","source":"web-dl","codec":"hevc","audio":"dts-hd","group":"WATCHER","season":-1,"seasons":null,"episode":0,"languages":null,"hdr":true,"hdrTypes":null,"colorDepth":"","date":""}`
+	jsonStr := `{"title":"Pirates of the Caribbean Dead Mans Chest","alternativeTitle":"","contentType":"tv","year":0,"resolution":"4k","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"region":"","container":"mkv","source":"web-dl","codec":"hevc","audio":"dts-hd","channels":"","atmos":false,"group":"WATCHER","seasons":null,"episode":0,"languages":null,"hdr":true,"hdrTypes":null,"colorDepth":"","date":""}`
 
 	err := torrent.Scan(jsonStr)
 	if err != nil {

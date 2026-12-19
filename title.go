@@ -25,7 +25,7 @@ func findTitle(name string, matches []candidate) []candidate {
 	})
 
 	start := 0
-	if group, ok := find(matches, fieldGroup); ok && group.match.Start == 0 {
+	if group, ok := find(matches, FieldGroup); ok && group.match.Start == 0 {
 		start = group.match.End
 	}
 
@@ -37,7 +37,7 @@ func findTitle(name string, matches []candidate) []candidate {
 		}
 		// Numbers titleBoundary skipped over are part of the title, and so are
 		// words like French in The.French.Connection.1971
-		return isBoundary(c.field) || (hasBoundary && c.field == fieldLanguages)
+		return isBoundary(c.field) || (hasBoundary && c.field == FieldLanguages)
 	})
 
 	end := len(name)
@@ -51,17 +51,17 @@ func findTitle(name string, matches []candidate) []candidate {
 	}
 
 	s := span{start, end}
-	return append(matches, candidate{field: fieldTitle, value: name[start:end], spans: []span{s}, match: s})
+	return append(matches, candidate{field: FieldTitle, value: name[start:end], spans: []span{s}, match: s})
 }
 
-func isBoundary(f field) bool {
-	return f == fieldYear || f == fieldDate || f == fieldSeasons || f == fieldEpisode
+func isBoundary(f FieldKind) bool {
+	return f == FieldYear || f == FieldDate || f == FieldSeasons || f == FieldEpisode
 }
 
 // titleBoundary returns the match the title ends at, skipping the numbers
 // that are more likely to be part of the title.
 func titleBoundary(name string, start int, matches []candidate) (candidate, bool) {
-	_, hasSeason := find(matches, fieldSeasons)
+	_, hasSeason := find(matches, FieldSeasons)
 	for i, m := range matches {
 		if !isBoundary(m.field) || m.spans[0].Start < start {
 			continue
@@ -69,13 +69,13 @@ func titleBoundary(name string, start int, matches []candidate) (candidate, bool
 
 		// A title can't be empty, so a year where it starts is part of it,
 		// as in 2001.A.Space.Odyssey
-		if m.field == fieldYear && strings.Trim(name[start:m.match.Start], " ._-[(") == "" {
+		if m.field == FieldYear && strings.Trim(name[start:m.match.Start], " ._-[(") == "" {
 			continue
 		}
 
 		// An episode without a season before the year is part of the title,
 		// as in Star.Wars.Episode.7.The.Force.Awakens.2015
-		if m.field == fieldEpisode && !hasSeason && slices.ContainsFunc(matches[i+1:], func(c candidate) bool { return c.field == fieldYear }) {
+		if m.field == FieldEpisode && !hasSeason && slices.ContainsFunc(matches[i+1:], func(c candidate) bool { return c.field == FieldYear }) {
 			continue
 		}
 

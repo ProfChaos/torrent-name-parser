@@ -17,4 +17,4 @@ var languages = newLookup(func() map[string]any {
 	return m
 }())
 
-var languageRules = []rule{lookupRule(fieldLanguages, languages)}
+var languageRules = []rule{lookupRule(FieldLanguages, languages)}

@@ -6,7 +6,7 @@ func TestParser_GetSource(t *testing.T) {
 	tests := []struct {
 		desc string
 		name string
-		want string
+		want Source
 	}{
 		{
 			desc: "Not tc from the word watchmen",
@@ -31,7 +31,7 @@ func TestParser_GetSource(t *testing.T) {
 		{
 			desc: "blu-ray extracted",
 			name: "Pitch.Perfect.2.2015.REPACK.1080p.Blu-Ray.DTS.x264-VietHD.mkv",
-			want: "blu-ray",
+			want: SourceBluRay,
 		},
 		{
 			desc: "extract web",

@@ -5,7 +5,7 @@ import "testing"
 func TestParser_GetCodec(t *testing.T) {
 	tests := []struct {
 		name string
-		want string
+		want Codec
 	}{
 		{
 			name: "The Simpsons S28E21 720p HDTV x264-AVS",
@@ -57,7 +57,7 @@ func TestParser_GetCodec(t *testing.T) {
 		},
 		{
 			name: "Movie 2001 DVDRip DviX-GRP",
-			want: "dvix",
+			want: CodecDivX, // misspelling of divx
 		},
 		{
 			name: "Movie 2001 DVDRip XviD-GRP",

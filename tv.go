@@ -40,21 +40,21 @@ var (
 
 // Ranges and lists are tried before single seasons.
 var seasonRules = []rule{
-	nameRule(fieldSeasons, needsSeasonWord(seasonListCandidates)),
-	nameRule(fieldSeasons, seasonRangeCandidates(seasonRange1)),
-	nameRule(fieldSeasons, needsSeasonWord(seasonRangeCandidates(seasonRange2))),
-	nameRule(fieldSeasons, needsSeasonWord(seasonRangeCandidates(seasonRange3))),
-	nameRule(fieldSeasons, seasonNumbers(seasonGeneral)),
-	nameRule(fieldSeasons, needsSeasonWord(seasonNumbers(seasonSaison))),
-	nameRule(fieldSeasons, seasonNumbers(seasonX)),
+	nameRule(FieldSeasons, needsSeasonWord(seasonListCandidates)),
+	nameRule(FieldSeasons, seasonRangeCandidates(seasonRange1)),
+	nameRule(FieldSeasons, needsSeasonWord(seasonRangeCandidates(seasonRange2))),
+	nameRule(FieldSeasons, needsSeasonWord(seasonRangeCandidates(seasonRange3))),
+	nameRule(FieldSeasons, seasonNumbers(seasonGeneral)),
+	nameRule(FieldSeasons, needsSeasonWord(seasonNumbers(seasonSaison))),
+	nameRule(FieldSeasons, seasonNumbers(seasonX)),
 }
 
 var episodeRules = []rule{
-	nameRule(fieldEpisode, episodeNumbers(episodeGeneral)),
-	nameRule(fieldEpisode, episodeNumbers(episodeEpisode)),
-	nameRule(fieldEpisode, episodeNumbers(episodeSeason)),
-	nameRule(fieldEpisode, episodeNumbers(episodeAnime)),
-	nameRule(fieldEpisode, episodeNumbers(episodeX)),
+	nameRule(FieldEpisode, episodeNumbers(episodeGeneral)),
+	nameRule(FieldEpisode, episodeNumbers(episodeEpisode)),
+	nameRule(FieldEpisode, episodeNumbers(episodeSeason)),
+	nameRule(FieldEpisode, episodeNumbers(episodeAnime)),
+	nameRule(FieldEpisode, episodeNumbers(episodeX)),
 }
 
 // needsSeasonWord skips collect for names without a season word. Most names

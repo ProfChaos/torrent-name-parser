@@ -1,0 +1,94 @@
+package torrentparser
+
+import (
+	"cmp"
+	"slices"
+)
+
+// FieldKind is the attribute of a Torrent that a Match sets.
+type FieldKind int
+
+const (
+	FieldContainer FieldKind = iota
+	FieldExtended
+	FieldRepack
+	FieldProper
+	FieldConvert
+	FieldResolution
+	FieldDate
+	FieldYear
+	FieldGroup
+	FieldHardcoded
+	FieldRemastered
+	FieldRegion
+	FieldSource
+	FieldCodec
+	FieldAudio
+	FieldChannels
+	FieldAtmos
+	FieldSeasons
+	FieldEpisode
+	FieldUnrated
+	FieldHdr
+	FieldColorDepth
+	FieldLanguages
+	FieldTitle
+)
+
+var fieldNames = [...]string{
+	FieldContainer:  "container",
+	FieldExtended:   "extended",
+	FieldRepack:     "repack",
+	FieldProper:     "proper",
+	FieldConvert:    "convert",
+	FieldResolution: "resolution",
+	FieldDate:       "date",
+	FieldYear:       "year",
+	FieldGroup:      "group",
+	FieldHardcoded:  "hardcoded",
+	FieldRemastered: "remastered",
+	FieldRegion:     "region",
+	FieldSource:     "source",
+	FieldCodec:      "codec",
+	FieldAudio:      "audio",
+	FieldChannels:   "channels",
+	FieldAtmos:      "atmos",
+	FieldSeasons:    "seasons",
+	FieldEpisode:    "episode",
+	FieldUnrated:    "unrated",
+	FieldHdr:        "hdr",
+	FieldColorDepth: "colorDepth",
+	FieldLanguages:  "languages",
+	FieldTitle:      "title",
+}
+
+// String returns the field's JSON name in Torrent.
+func (f FieldKind) String() string { return fieldNames[f] }
+
+// multiValued fields accept every non-overlapping match instead of only the first.
+func (f FieldKind) multiValued() bool {
+	return f == FieldHdr || f == FieldLanguages
+}
+
+// Match is a part of the name that set a field of the Torrent.
+type Match struct {
+	Field FieldKind
+	// Start and End are byte offsets: the value was read from name[Start:End].
+	Start, End int
+	// Value is the parsed value: Source, Codec or Audio for those fields, an
+	// int for FieldYear and FieldEpisode, []int for FieldSeasons, true for
+	// the flags and a string for the rest.
+	Value any
+}
+
+// toMatches converts resolved candidates to Matches, ordered by position.
+func toMatches(candidates []candidate) []Match {
+	matches := make([]Match, len(candidates))
+	for i, c := range candidates {
+		matches[i] = Match{Field: c.field, Start: c.spans[0].Start, End: c.spans[len(c.spans)-1].End, Value: c.value}
+	}
+	slices.SortFunc(matches, func(a, b Match) int {
+		return cmp.Or(cmp.Compare(a.Start, b.Start), cmp.Compare(a.Field, b.Field))
+	})
+	return matches
+}

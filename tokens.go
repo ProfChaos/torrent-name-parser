@@ -118,6 +118,6 @@ func (l lookup) match(tokens []token, buf []byte) (int, []byte) {
 }
 
 // lookupRule reports every tag of l in the name.
-func lookupRule(f field, l lookup) rule {
+func lookupRule(f FieldKind, l lookup) rule {
 	return rule{field: f, collect: l.find}
 }

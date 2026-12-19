@@ -6,14 +6,21 @@ import (
 
 var (
 	sources = newLookup(func() map[string]any {
-		m := words(nil,
-			"cam", "hdcam", "hd cam", "dvdscr", "vhsscr", "tc", "hdtv", "r5",
-			"bluray", "blu ray", "web", "webdl", "web dl", "hd tvrip", "hd tv rip",
-			"dlmux", "webmux", "bdmux", "brmux", "bdremux", "remux",
-		)
-		for _, rip := range []string{"br", "bd", "dvd", "ppv", "web", "hd", "tv", "hdtv"} {
-			m[rip+"rip"] = nil
-			m[rip+" rip"] = nil
+		m := map[string]any{
+			"cam": SourceCam, "hdcam": SourceHDCam, "hd cam": SourceHDCam,
+			"dvdscr": SourceDVDScr, "vhsscr": SourceVHSScr, "tc": SourceTelecine, "r5": SourceR5, "hdtv": SourceHDTV,
+			"bluray": SourceBluRay, "blu ray": SourceBluRay,
+			"web": SourceWEB, "webdl": SourceWEBDL, "web dl": SourceWEBDL,
+			"remux": SourceRemux, "bdremux": SourceBDRemux,
+			"bdmux": SourceBDMux, "brmux": SourceBRMux, "dlmux": SourceDLMux, "webmux": SourceWEBMux,
+			"hd tvrip": SourceHDTVRip, "hd tv rip": SourceHDTVRip,
+		}
+		for rip, source := range map[string]Source{
+			"br": SourceBRRip, "bd": SourceBDRip, "dvd": SourceDVDRip, "ppv": SourcePPVRip,
+			"web": SourceWEBRip, "hd": SourceHDRip, "tv": SourceTVRip, "hdtv": SourceHDTVRip,
+		} {
+			m[rip+"rip"] = source
+			m[rip+" rip"] = source
 		}
 		return m
 	}())
@@ -21,9 +28,9 @@ var (
 	telesync = newLookup(func() map[string]any {
 		m := map[string]any{}
 		for _, ts := range []string{"ts", "tsync", "teles", "telesync"} {
-			m[ts] = "telesync"
-			m["hd"+ts] = "telesync"
-			m["hd "+ts] = "telesync"
+			m[ts] = SourceTelesync
+			m["hd"+ts] = SourceTelesync
+			m["hd "+ts] = SourceTelesync
 		}
 		return m
 	}())
@@ -33,7 +40,7 @@ var (
 )
 
 var sourceRules = []rule{
-	lookupRule(fieldSource, sources),
-	lookupRule(fieldSource, telesync),
-	constRule(fieldSource, sourceDvd, "dvd"),
+	lookupRule(FieldSource, sources),
+	lookupRule(FieldSource, telesync),
+	constRule(FieldSource, sourceDvd, SourceDVD),
 }

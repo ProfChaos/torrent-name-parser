@@ -50,9 +50,9 @@ func TestParser_GetSeason(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.Season; got != tt.want {
-				t.Errorf("Parser.GetSeason() = %v, want %v", got, tt.want)
+			p := Parse(tt.name)
+			if len(p.Seasons) != 1 || p.Seasons[0] != tt.want {
+				t.Errorf("Seasons = %v, want [%v]", p.Seasons, tt.want)
 			}
 		})
 	}

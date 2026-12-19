@@ -17,16 +17,16 @@ var (
 )
 
 var dateRules = []rule{
-	stringRule(fieldDate, dateDate, dateSeparators.Replace),
+	stringRule(FieldDate, dateDate, dateSeparators.Replace),
 }
 
 var yearRules = []rule{
 	// The last year wins, so a year in the title like Blade.Runner.2049.2017 is skipped
-	nameRule(fieldYear, func(name string) []candidate {
+	nameRule(FieldYear, func(name string) []candidate {
 		return lastFirst(numbers(regexMatches(name, dateYear)))
 	}),
 	// \b doesn't split on underscores, so fall back to the last year in a run like _2049_2017_
-	nameRule(fieldYear, func(name string) []candidate {
+	nameRule(FieldYear, func(name string) []candidate {
 		candidates := numbers(regexMatches(name, dateYearUnderscore))
 		// Only the year itself is matched, so the earlier years in the run stay part of the title
 		for i := range candidates {

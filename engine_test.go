@@ -30,7 +30,7 @@ func TestSpanOverlaps(t *testing.T) {
 }
 
 func TestResolve(t *testing.T) {
-	c := func(f field, priority int, start, end int) candidate {
+	c := func(f FieldKind, priority int, start, end int) candidate {
 		s := span{start, end}
 		return candidate{field: f, priority: priority, value: "x", spans: []span{s}, match: s}
 	}
@@ -42,23 +42,23 @@ func TestResolve(t *testing.T) {
 	}{
 		{
 			name:       "overlapping candidate with lower priority loses",
-			candidates: []candidate{c(fieldCodec, 1, 2, 6), c(fieldSource, 0, 0, 4)},
-			want:       []candidate{c(fieldSource, 0, 0, 4)},
+			candidates: []candidate{c(FieldCodec, 1, 2, 6), c(FieldSource, 0, 0, 4)},
+			want:       []candidate{c(FieldSource, 0, 0, 4)},
 		},
 		{
 			name:       "single valued field keeps the first candidate",
-			candidates: []candidate{c(fieldCodec, 0, 0, 2), c(fieldCodec, 0, 5, 7)},
-			want:       []candidate{c(fieldCodec, 0, 0, 2)},
+			candidates: []candidate{c(FieldCodec, 0, 0, 2), c(FieldCodec, 0, 5, 7)},
+			want:       []candidate{c(FieldCodec, 0, 0, 2)},
 		},
 		{
 			name:       "multi valued field keeps every candidate",
-			candidates: []candidate{c(fieldHdr, 0, 0, 2), c(fieldHdr, 0, 5, 7)},
-			want:       []candidate{c(fieldHdr, 0, 0, 2), c(fieldHdr, 0, 5, 7)},
+			candidates: []candidate{c(FieldHdr, 0, 0, 2), c(FieldHdr, 0, 5, 7)},
+			want:       []candidate{c(FieldHdr, 0, 0, 2), c(FieldHdr, 0, 5, 7)},
 		},
 		{
 			name:       "fallback is used when the first candidate is taken",
-			candidates: []candidate{c(fieldSource, 0, 0, 4), c(fieldCodec, 1, 0, 2), c(fieldCodec, 2, 5, 7)},
-			want:       []candidate{c(fieldSource, 0, 0, 4), c(fieldCodec, 2, 5, 7)},
+			candidates: []candidate{c(FieldSource, 0, 0, 4), c(FieldCodec, 1, 0, 2), c(FieldCodec, 2, 5, 7)},
+			want:       []candidate{c(FieldSource, 0, 0, 4), c(FieldCodec, 2, 5, 7)},
 		},
 	}
 	for _, tt := range tests {
