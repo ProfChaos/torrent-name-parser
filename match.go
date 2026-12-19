@@ -27,7 +27,7 @@ const (
 	FieldChannels
 	FieldAtmos
 	FieldSeasons
-	FieldEpisode
+	FieldEpisodes
 	FieldUnrated
 	FieldHdr
 	FieldColorDepth
@@ -55,7 +55,7 @@ var fieldNames = [...]string{
 	FieldChannels:   "channels",
 	FieldAtmos:      "atmos",
 	FieldSeasons:    "seasons",
-	FieldEpisode:    "episode",
+	FieldEpisodes:   "episodes",
 	FieldUnrated:    "unrated",
 	FieldHdr:        "hdr",
 	FieldColorDepth: "colorDepth",
@@ -79,7 +79,7 @@ type Match struct {
 	// Start and End are byte offsets: the value was read from name[Start:End].
 	Start, End int
 	// Value is the parsed value: Source, Codec or Audio for those fields, an
-	// int for FieldYear and FieldEpisode, []int for FieldSeasons, true for
+	// int for FieldYear, []int for FieldSeasons and FieldEpisodes, true for
 	// the flags and a string for the rest.
 	Value any
 }

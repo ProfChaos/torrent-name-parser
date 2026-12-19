@@ -21,10 +21,22 @@ var (
 	seasonSaison   = regexp.MustCompile(`(?i)(?:\(?Saison|Season)[. _-]?([0-9]{1,2})`)
 	seasonX        = regexp.MustCompile(`(?i)(?:^|\D)([0-9]{1,2})x[0-9]{1,2}(?:\D|$)`)
 	episodeGeneral = regexp.MustCompile(`(?i)S[0-9]{1,2}[. _]?E([0-9]{1,3})`)
-	episodeSeason  = regexp.MustCompile(`(?i)\(Season \d+\) ([0-9]{1,3})\s`)
+	episodePlural  = regexp.MustCompile(`(?i)(?:\beps|[ée]pisodes)[. _-]?([0-9]{1,3})`)
+	episodeSeason  = regexp.MustCompile(`(?i)\(Season \d+\) ([0-9]{1,3})(?:[-~][0-9]{1,3})?\s`)
 	episodeEpisode = regexp.MustCompile(`(?i)[ée]p(?:isode)?[. _-]?([0-9]{1,3})`)
-	episodeAnime   = regexp.MustCompile(`(?i)- ([0-9]{1,3}) (?:\[|\()`)
+	episodeAnime   = regexp.MustCompile(`(?i)- ([0-9]{1,3})(?: ?[-~] ?[0-9]{1,3})? (?:\[|\()`)
 	episodeX       = regexp.MustCompile(`(?i)[0-9]{1,2}x([0-9]{1,2})`)
+
+	// What may follow an episode number to add another one. The groups are the
+	// season, if it's repeated, and the episode.
+	nextE      = regexp.MustCompile(`(?i)^[ ._&+,~-]*(?:S([0-9]{1,2})[. _]?)?EP?([0-9]{1,3})(?:\D|$)`)   // E01E02, E01-E02, E01-S01E02
+	nextNumber = regexp.MustCompile(`(?i)^()[-~]([0-9]{1,3})(?:[\W_]|$)`)                                // E01-02
+	nextAnime  = regexp.MustCompile(`(?i)^() ?[-~] ?([0-9]{1,3}) (?:\[|\()`)                             // - 01 ~ 02 [
+	nextX      = regexp.MustCompile(`(?i)^(?:[ ._]?[-&+][ ._]?([0-9]{1,2}))?x([0-9]{1,2})(?:[\W_x]|$)`)  // 1x01x02, 1x01-1x02
+	nextPlural = regexp.MustCompile(`(?i)^()[. _]*(?:[-~&+,]|to|thru|and)[. _]*([0-9]{1,3})(?:[\W_]|$)`) // Episodes 1 to 10
+
+	firstNumber    = regexp.MustCompile(`[0-9]+`)
+	rangeSeparator = regexp.MustCompile(`(?i)[-~]|to|thru`)
 
 	seasonWords = []string{"season", "saison", "temporada", "сезон"}
 
@@ -50,11 +62,12 @@ var seasonRules = []rule{
 }
 
 var episodeRules = []rule{
-	nameRule(FieldEpisode, episodeNumbers(episodeGeneral)),
-	nameRule(FieldEpisode, episodeNumbers(episodeEpisode)),
-	nameRule(FieldEpisode, episodeNumbers(episodeSeason)),
-	nameRule(FieldEpisode, episodeNumbers(episodeAnime)),
-	nameRule(FieldEpisode, episodeNumbers(episodeX)),
+	nameRule(FieldEpisodes, episodeNumbers(episodeGeneral, nextE, nextNumber)),
+	nameRule(FieldEpisodes, episodeNumbers(episodePlural, nextPlural)),
+	nameRule(FieldEpisodes, episodeNumbers(episodeEpisode, nextE, nextNumber)),
+	nameRule(FieldEpisodes, episodeNumbers(episodeSeason, nextNumber)),
+	nameRule(FieldEpisodes, episodeNumbers(episodeAnime, nextAnime)),
+	nameRule(FieldEpisodes, episodeNumbers(episodeX, nextX, nextNumber)),
 }
 
 // needsSeasonWord skips collect for names without a season word. Most names
@@ -136,10 +149,80 @@ func onlySeparators(gap string) bool {
 	return strings.Trim(gap, " ._-+&,/\\sS") == ""
 }
 
-func episodeNumbers(rx *regexp.Regexp) func(string) []candidate {
+// episodeNumbers reports matches of rx, which has a group for the first
+// episode, together with the episodes that follow it according to next.
+func episodeNumbers(rx *regexp.Regexp, next ...*regexp.Regexp) func(string) []candidate {
 	return func(name string) []candidate {
-		return numbers(regexMatches(name, rx))
+		candidates := numbers(regexMatches(name, rx))
+		for i := range candidates {
+			candidates[i] = addEpisodes(name, candidates[i], next)
+		}
+		return candidates
 	}
+}
+
+// addEpisodes extends c, a match of a single episode, with the episodes
+// after it. E01E03 is a list of two episodes and E01-E03 a range of three.
+// It stops at a number that isn't higher than the last one and at an episode
+// of another season, since the result can't tell which season that is in.
+func addEpisodes(name string, c candidate, next []*regexp.Regexp) candidate {
+	last := c.value.(int)
+	episodes := []int{last}
+	claimed := c.spans[0]
+
+	for {
+		loc := firstMatch(name[claimed.End:], next)
+		if loc == nil {
+			break
+		}
+		rest := name[claimed.End:]
+		if loc[2] >= 0 && loc[2] < loc[3] && !sameNumber(firstNumber.FindString(name[c.match.Start:]), rest[loc[2]:loc[3]]) {
+			break
+		}
+		n, err := strconv.Atoi(rest[loc[4]:loc[5]])
+		if err != nil || n <= last {
+			break
+		}
+		if rangeSeparator.MatchString(rest[:loc[4]]) {
+			episodes = append(episodes, intRange(last+1, n)...)
+		} else {
+			episodes = append(episodes, n)
+		}
+		last = n
+		claimed.End += loc[5]
+	}
+
+	c.value = episodes
+	c.spans = []span{claimed}
+	c.match.End = max(c.match.End, claimed.End)
+	return c
+}
+
+// firstMatch returns the submatch indexes of the first of rxs that matches s.
+func firstMatch(s string, rxs []*regexp.Regexp) []int {
+	for _, rx := range rxs {
+		if loc := rx.FindStringSubmatchIndex(s); loc != nil {
+			return loc
+		}
+	}
+	return nil
+}
+
+// sameNumber reports whether a and b are equal apart from leading zeros.
+func sameNumber(a, b string) bool {
+	return strings.TrimLeft(a, "0") == strings.TrimLeft(b, "0")
+}
+
+// inMultipleEpisodes reports whether s overlaps a match of several episodes.
+func inMultipleEpisodes(in input, s span) bool {
+	for _, r := range episodeRules {
+		for _, c := range r.collect(in) {
+			if len(c.value.([]int)) > 1 && c.spans[0].overlaps(s) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // potentialSeasonListToInts attempts to parse a season list separated by an unknown

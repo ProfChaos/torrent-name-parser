@@ -6,9 +6,7 @@ import (
 	"fmt"
 )
 
-// Scan reads a Torrent stored as JSON.
-//
-// Deprecated: Use sqltorrent.Torrent, which keeps database/sql out of this package.
+// Scan reads a Torrent stored as JSON. It implements sql.Scanner.
 func (t *Torrent) Scan(value any) error {
 	switch v := value.(type) {
 	case string:
@@ -19,9 +17,7 @@ func (t *Torrent) Scan(value any) error {
 	return fmt.Errorf("unsupported type: %T", value)
 }
 
-// Value stores t as JSON.
-//
-// Deprecated: Use sqltorrent.Torrent, which keeps database/sql out of this package.
+// Value stores t as JSON. It implements driver.Valuer.
 func (t Torrent) Value() (driver.Value, error) {
 	b, err := json.Marshal(t)
 	if err != nil {

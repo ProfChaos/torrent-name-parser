@@ -27,7 +27,7 @@ type Torrent struct {
 	Atmos            bool        `json:"atmos"`
 	Group            string      `json:"group"`
 	Seasons          []int       `json:"seasons"`
-	Episode          int         `json:"episode"`
+	Episodes         []int       `json:"episodes"`
 	Languages        []string    `json:"languages"`
 	Hdr              bool        `json:"hdr"`
 	HdrTypes         []string    `json:"hdrTypes"`
@@ -99,8 +99,8 @@ func build(matches []Match) Torrent {
 			torrent.Atmos = true
 		case FieldSeasons:
 			torrent.Seasons = m.Value.([]int)
-		case FieldEpisode:
-			torrent.Episode = m.Value.(int)
+		case FieldEpisodes:
+			torrent.Episodes = m.Value.([]int)
 		case FieldUnrated:
 			torrent.Unrated = true
 		case FieldHdr:
@@ -121,7 +121,7 @@ func build(matches []Match) Torrent {
 		}
 	}
 
-	if torrent.Episode > 0 || torrent.Date != "" || len(torrent.Seasons) > 0 {
+	if len(torrent.Episodes) > 0 || torrent.Date != "" || len(torrent.Seasons) > 0 {
 		torrent.ContentType = TV
 	} else {
 		torrent.ContentType = Movie

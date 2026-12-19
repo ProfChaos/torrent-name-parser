@@ -1,21 +1,19 @@
 package torrentparser
 
-var codecs = newLookup(func() map[string]any {
-	m := map[string]any{
-		"dvix": CodecDivX, "divx": CodecDivX, "xvid": CodecXviD,
-		"avc": CodecAVC, "hevc": CodecHEVC, "vvc": CodecVVC, "av1": CodecAV1, "vp8": CodecVP8, "vp9": CodecVP9,
-	}
+var codecs = newLookup(map[string]any{
+	"dvix": CodecDivX, "divx": CodecDivX, "xvid": CodecXviD,
+	"avc": CodecAVC, "hevc": CodecHEVC, "vvc": CodecVVC, "av1": CodecAV1, "vp8": CodecVP8, "vp9": CodecVP9,
+
 	// Codecs that are also written with a separator, as in H.264 or VC-1
-	for _, parts := range [][2]string{
-		{"mpeg", "2"}, {"mpeg", "4"}, {"vc", "1"},
-		{"x", "264"}, {"x", "265"}, {"x", "266"},
-		{"h", "264"}, {"h", "265"}, {"h", "266"},
-	} {
-		codec := Codec(parts[0] + parts[1])
-		m[parts[0]+parts[1]] = codec
-		m[parts[0]+" "+parts[1]] = codec
-	}
-	return m
-}())
+	"mpeg2": CodecMPEG2, "mpeg 2": CodecMPEG2,
+	"mpeg4": CodecMPEG4, "mpeg 4": CodecMPEG4,
+	"vc1": CodecVC1, "vc 1": CodecVC1,
+	"x264": CodecX264, "x 264": CodecX264,
+	"x265": CodecX265, "x 265": CodecX265,
+	"x266": CodecX266, "x 266": CodecX266,
+	"h264": CodecH264, "h 264": CodecH264,
+	"h265": CodecH265, "h 265": CodecH265,
+	"h266": CodecH266, "h 266": CodecH266,
+})
 
 var codecRules = []rule{lookupRule(FieldCodec, codecs)}

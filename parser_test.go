@@ -43,18 +43,8 @@ func TestContentType(t *testing.T) {
 	}
 }
 
-func TestContentTypeReadsOldNumbers(t *testing.T) {
-	for n, want := range []ContentType{TV, Movie, Unknown} {
-		var got ContentType
-		if err := json.Unmarshal([]byte{byte('0' + n)}, &got); err != nil {
-			t.Fatal(err)
-		}
-		if got != want {
-			t.Errorf("json.Unmarshal(%d) = %v, want %v", n, got, want)
-		}
-	}
-
-	for _, bad := range []string{`"series"`, `3`, `-1`} {
+func TestContentTypeRejectsUnknownValues(t *testing.T) {
+	for _, bad := range []string{`"series"`, `1`} {
 		var got ContentType
 		if err := json.Unmarshal([]byte(bad), &got); err == nil {
 			t.Errorf("json.Unmarshal(%s) = nil, want error", bad)
@@ -65,7 +55,7 @@ func TestContentTypeReadsOldNumbers(t *testing.T) {
 func TestTorrentScanAndValue(t *testing.T) {
 	var torrent Torrent
 
-	jsonStr := `{"title":"Pirates of the Caribbean Dead Mans Chest","alternativeTitle":"","contentType":"tv","year":0,"resolution":"4k","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"region":"","container":"mkv","source":"web-dl","codec":"hevc","audio":"dts-hd","channels":"","atmos":false,"group":"WATCHER","seasons":null,"episode":0,"languages":null,"hdr":true,"hdrTypes":null,"colorDepth":"","date":""}`
+	jsonStr := `{"title":"Pirates of the Caribbean Dead Mans Chest","alternativeTitle":"","contentType":"tv","year":0,"resolution":"4k","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"region":"","container":"mkv","source":"web-dl","codec":"hevc","audio":"dts-hd","channels":"","atmos":false,"group":"WATCHER","seasons":null,"episodes":null,"languages":null,"hdr":true,"hdrTypes":null,"colorDepth":"","date":""}`
 
 	err := torrent.Scan(jsonStr)
 	if err != nil {
@@ -83,12 +73,12 @@ func TestTorrentScanAndValue(t *testing.T) {
 		t.Errorf("diff -want +got: %s", cmp.Diff(jsonStr, str))
 	}
 
-	err = torrent.Scan([]byte(`{"title":"Rogue One A Star Wars Story","contentType":1,"year":2016,"resolution":"1080p","container":"mkv","source":"bluray","codec":"x264","audio":"dts","group":"D-Z0N3","season":-1}`))
+	err = torrent.Scan([]byte(`{"title":"Rogue One A Star Wars Story","contentType":"movie","year":2016,"resolution":"1080p","container":"mkv","source":"bluray","codec":"x264","audio":"dts","group":"D-Z0N3"}`))
 	if err != nil {
 		t.Error(err)
 	}
 	if torrent.Title != "Rogue One A Star Wars Story" || torrent.ContentType != Movie {
-		t.Errorf("Scan of old JSON = %+v", torrent)
+		t.Errorf("Scan of bytes = %+v", torrent)
 	}
 
 	err = torrent.Scan(1000)

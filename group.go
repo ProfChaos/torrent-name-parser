@@ -2,6 +2,7 @@ package torrentparser
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -18,11 +19,25 @@ var (
 
 var groupRules = []rule{
 	stringRule(FieldGroup, groupDZon3, nil),
-	unlessEndsWithTag(stringRule(FieldGroup, groupEnd, nil)),
-	unlessEndsWithTag(nameRule(FieldGroup, func(name string) []candidate {
+	unlessEpisodes(unlessEndsWithTag(stringRule(FieldGroup, groupEnd, nil))),
+	unlessEpisodes(unlessEndsWithTag(nameRule(FieldGroup, func(name string) []candidate {
 		return unlessTitleContinues(name, regexMatches(name, groupStart))
-	})),
+	}))),
 	stringRule(FieldGroup, groupBracketStart, nil),
+}
+
+// unlessEpisodes drops group candidates of r that are part of an episode
+// range, like the E02 in Show.S01E01-E02.mkv.
+func unlessEpisodes(r rule) rule {
+	collect := r.collect
+	r.collect = func(in input) []candidate {
+		return slices.DeleteFunc(collect(in), func(c candidate) bool {
+			// Looking for episodes is slow, and most groups don't end in a digit
+			last := in.name[c.spans[0].End-1]
+			return last >= '0' && last <= '9' && inMultipleEpisodes(in, c.spans[0])
+		})
+	}
+	return r
 }
 
 // unlessTitleContinues drops group candidates followed by a capital letter.

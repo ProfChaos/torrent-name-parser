@@ -34,7 +34,7 @@ blade runner 2049
 Movie 2017 2160p bluray x265
 ```
 
-`ParseDetailed` also returns which part of the name each value came from. To store a `Torrent` in a database column as JSON, use the `sqltorrent` package.
+`ParseDetailed` also returns which part of the name each value came from. A `Torrent` can be stored in a database column as JSON: it implements `sql.Scanner` and `driver.Valuer`.
 
 ### Binary
 
@@ -48,7 +48,7 @@ tnp blade.runner.2049.2017.2160p.uhd.bluray.x265-terminal.mkv
 
 <!-- begin:cli -->
 ```json
-{"title":"blade runner 2049","alternativeTitle":"","contentType":"movie","year":2017,"resolution":"2160p","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"region":"","container":"mkv","source":"bluray","codec":"x265","audio":"","channels":"","atmos":false,"group":"terminal","seasons":null,"episode":0,"languages":null,"hdr":false,"hdrTypes":null,"colorDepth":"","date":""}
+{"title":"blade runner 2049","alternativeTitle":"","contentType":"movie","year":2017,"resolution":"2160p","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"region":"","container":"mkv","source":"bluray","codec":"x265","audio":"","channels":"","atmos":false,"group":"terminal","seasons":null,"episodes":null,"languages":null,"hdr":false,"hdrTypes":null,"colorDepth":"","date":""}
 ```
 <!-- end:cli -->
 

@@ -1,7 +1,6 @@
 package torrentparser
 
 import (
-	"encoding/json"
 	"fmt"
 	"strings"
 )
@@ -42,23 +41,6 @@ func (c *ContentType) UnmarshalText(b []byte) error {
 		return fmt.Errorf("unknown content type %q", b)
 	}
 	return nil
-}
-
-// UnmarshalJSON accepts the text form and the numbers older versions wrote.
-func (c *ContentType) UnmarshalJSON(b []byte) error {
-	var n int64
-	if err := json.Unmarshal(b, &n); err == nil {
-		if n < int64(TV) || n > int64(Unknown) {
-			return fmt.Errorf("unknown content type %d", n)
-		}
-		*c = ContentType(n)
-		return nil
-	}
-	var s string
-	if err := json.Unmarshal(b, &s); err != nil {
-		return err
-	}
-	return c.UnmarshalText([]byte(s))
 }
 
 // Source is where the video was taken from.

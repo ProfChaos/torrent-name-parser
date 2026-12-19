@@ -123,7 +123,7 @@ const (
 )
 
 func isBoundary(f FieldKind) bool {
-	return f == FieldYear || f == FieldDate || f == FieldSeasons || f == FieldEpisode
+	return f == FieldYear || f == FieldDate || f == FieldSeasons || f == FieldEpisodes
 }
 
 // titleBoundary returns the match the title ends at, skipping the numbers
@@ -143,7 +143,7 @@ func titleBoundary(name string, start int, matches []candidate) (candidate, bool
 
 		// An episode without a season before the year is part of the title,
 		// as in Star.Wars.Episode.7.The.Force.Awakens.2015
-		if m.field == FieldEpisode && !hasSeason && slices.ContainsFunc(matches[i+1:], func(c candidate) bool { return c.field == FieldYear }) {
+		if m.field == FieldEpisodes && !hasSeason && slices.ContainsFunc(matches[i+1:], func(c candidate) bool { return c.field == FieldYear }) {
 			continue
 		}
 

@@ -25,7 +25,7 @@ func ExampleParseDetailed() {
 	// Output:
 	// title      The Bear
 	// seasons    [3]
-	// episode    1
+	// episodes   [1]
 	// resolution 1080p
 	// source     web
 	// codec      h264
