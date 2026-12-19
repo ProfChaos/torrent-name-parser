@@ -63,6 +63,15 @@ func TestParser_GetTitle(t *testing.T) {
 			name:  "Black.Panther.Wakanda.Forever.2022.2160p.UHD.BluRay.x265-SURCODE.mkv",
 			title: "Black Panther Wakanda Forever",
 		},
+		{
+			// A year right after the group starts the title
+			name:  "[Grp] 2001.A.Space.Odyssey.mkv",
+			title: "2001 A Space Odyssey",
+		},
+		{
+			name:  "Grp-2012.720p.mkv",
+			title: "2012",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

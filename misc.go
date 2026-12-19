@@ -2,7 +2,6 @@ package torrentparser
 
 import (
 	"regexp"
-	"slices"
 	"strings"
 )
 
@@ -19,41 +18,18 @@ var (
 	convertGeneral   = regexp.MustCompile(`(?i)\bconvert\b`)
 )
 
-func (p *parser) GetUnrated() bool {
-	return p.FindBoolean("unrated", unratedGeneral)
-}
-
-func (p *parser) GetRemastered() bool {
-	return p.FindBoolean("remaster", remasterGeneral)
-}
-
-func (p *parser) GetHardcoded() bool {
-	return p.FindBoolean("hardcoded", hardcodedGeneral)
-}
-
-func (p *parser) GetRegion() string {
-	return p.FindString("region", regionGeneral, FindStringOptions{})
-}
-
-func (p *parser) GetContainer() string {
-	return p.FindString("container", containerGeneral, FindStringOptions{Handler: strings.ToLower})
-}
-
-func (p *parser) Hdr() ([]string, bool) {
-	matches := p.FindStrings("hdr", hdrGeneral, FindStringsOptions{})
-	if len(matches) == 0 {
-		return nil, false
-	}
-
-	var types []string
-	for _, match := range matches {
-		hdrType := normalizeHdr(match)
-		if hdrType != "HDR" && !slices.Contains(types, hdrType) {
-			types = append(types, hdrType)
-		}
-	}
-	return types, true
-}
+var (
+	unratedRules    = []rule{boolRule(fieldUnrated, unratedGeneral)}
+	remasteredRules = []rule{boolRule(fieldRemastered, remasterGeneral)}
+	hardcodedRules  = []rule{boolRule(fieldHardcoded, hardcodedGeneral)}
+	regionRules     = []rule{stringRule(fieldRegion, regionGeneral, nil)}
+	containerRules  = []rule{stringRule(fieldContainer, containerGeneral, strings.ToLower)}
+	hdrRules        = []rule{stringRule(fieldHdr, hdrGeneral, normalizeHdr)}
+	repackRules     = []rule{boolRule(fieldRepack, repackGeneral)}
+	extendedRules   = []rule{boolRule(fieldExtended, extendedGeneral)}
+	properRules     = []rule{boolRule(fieldProper, properGeneral)}
+	convertRules    = []rule{boolRule(fieldConvert, convertGeneral)}
+)
 
 func normalizeHdr(s string) string {
 	switch s = strings.ToUpper(s); s {
@@ -64,20 +40,4 @@ func normalizeHdr(s string) string {
 	default:
 		return s
 	}
-}
-
-func (p *parser) Repack() bool {
-	return p.FindBoolean("repack", repackGeneral)
-}
-
-func (p *parser) Extended() bool {
-	return p.FindBoolean("extended", extendedGeneral)
-}
-
-func (p *parser) Proper() bool {
-	return p.FindBoolean("proper", properGeneral)
-}
-
-func (p *parser) Convert() bool {
-	return p.FindBoolean("convert", convertGeneral)
 }

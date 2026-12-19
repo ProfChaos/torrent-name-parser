@@ -34,27 +34,9 @@ func (r Resolution) Verify() bool {
 	}
 }
 
-func (p *parser) GetResolution() Resolution {
-	resolution := p.FindString("resolution", resolutionX, FindStringOptions{
-		Handler: func(str string) string {
-			return strings.ToLower(str) + "p"
-		},
-	})
-	if resolution != "" {
-		return Resolution(resolution)
-	}
-	resolution = p.FindString("resolution", resolutionGeneral, FindStringOptions{
-		Handler: func(str string) string {
-			return strings.ToLower(str)
-		},
-	})
-	if resolution != "" {
-		return Resolution(resolution)
-	}
-	resolution = p.FindString("resolution", resolution4k, FindStringOptions{Value: string(Resolution4k)})
-	if resolution != "" {
-		return Resolution(resolution)
-	}
-	return Resolution(p.FindString("resolution", resolution8k, FindStringOptions{Value: string(Resolution8k)}))
-
+var resolutionRules = []rule{
+	stringRule(fieldResolution, resolutionX, func(s string) string { return strings.ToLower(s) + "p" }),
+	stringRule(fieldResolution, resolutionGeneral, strings.ToLower),
+	constRule(fieldResolution, resolution4k, string(Resolution4k)),
+	constRule(fieldResolution, resolution8k, string(Resolution8k)),
 }

@@ -11,18 +11,8 @@ var (
 	sourceDvd      = regexp.MustCompile(`(?i)(DVD)(?:R[0-9])?`)
 )
 
-func (p *parser) GetSource() string {
-	source := p.FindString("sourceGeneral", sourceGeneral, FindStringOptions{
-		Handler: func(str string) string {
-			return strings.ToLower(str)
-		},
-	})
-	if source != "" {
-		return source
-	}
-	source = p.FindString("sourceTelesync", sourceTelesync, FindStringOptions{Value: "telesync"})
-	if source != "" {
-		return source
-	}
-	return p.FindString("sourceDvd", sourceDvd, FindStringOptions{Value: "dvd"})
+var sourceRules = []rule{
+	stringRule(fieldSource, sourceGeneral, strings.ToLower),
+	constRule(fieldSource, sourceTelesync, "telesync"),
+	constRule(fieldSource, sourceDvd, "dvd"),
 }

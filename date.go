@@ -2,6 +2,8 @@ package torrentparser
 
 import (
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -14,29 +16,41 @@ var (
 	dateSeparators = strings.NewReplacer(".", "-", " ", "-", "_", "-")
 )
 
-func (p *parser) GetDate() string {
-	return p.FindString("date", dateDate, FindStringOptions{
-		Handler: func(s string) string {
-			return dateSeparators.Replace(s)
-		},
-	})
+var dateRules = []rule{
+	stringRule(fieldDate, dateDate, dateSeparators.Replace),
 }
 
-func (p *parser) GetYear() int {
-	year := p.FindLastNumber("year", dateYear, FindNumberOptions{
-		Cleaner: func(str string) string {
-			return removeNonDigits.ReplaceAllString(str, "")
-		},
-	})
-	if year != 0 {
-		return year
-	}
-
+var yearRules = []rule{
+	// The last year wins, so a year in the title like Blade.Runner.2049.2017 is skipped
+	{field: fieldYear, collect: func(name string) []candidate {
+		return lastFirst(numbers(regexMatches(name, dateYear)))
+	}},
 	// \b doesn't split on underscores, so fall back to the last year in a run like _2049_2017_
-	locs := dateYearUnderscore.FindAllStringSubmatchIndex(p.Name, -1)
-	if len(locs) == 0 {
-		return 0
+	{field: fieldYear, collect: func(name string) []candidate {
+		candidates := numbers(regexMatches(name, dateYearUnderscore))
+		// Only the year itself is matched, so the earlier years in the run stay part of the title
+		for i := range candidates {
+			candidates[i].match = candidates[i].spans[0]
+		}
+		return lastFirst(candidates)
+	}},
+}
+
+// numbers converts each candidate's value to an int, dropping those that aren't numbers.
+func numbers(candidates []candidate) []candidate {
+	kept := candidates[:0]
+	for _, c := range candidates {
+		n, err := strconv.Atoi(c.value.(string))
+		if err != nil {
+			continue
+		}
+		c.value = n
+		kept = append(kept, c)
 	}
-	// Only use the year group so the earlier years in the run stay part of the title
-	return p.parseNumber("year", locs[len(locs)-1][2:4], FindNumberOptions{})
+	return kept
+}
+
+func lastFirst(candidates []candidate) []candidate {
+	slices.Reverse(candidates)
+	return candidates
 }

@@ -2,7 +2,6 @@ package torrentparser
 
 import (
 	"reflect"
-	"regexp"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -545,153 +544,6 @@ func TestDebugParser(t *testing.T) {
 	DebugParser("Star.Wars.Episode.IX.The.Rise.of.Skywalker.2019.2160p.WEB-DL.DDP5.1.Atmos.HEVC-BLUTONiUM.mkv")
 }
 
-func Test_parser_MatchedRange(t *testing.T) {
-	type fields struct {
-		Name            string
-		MatchedIndicies map[string]index
-		LowestIndex     int
-		LowestWasZero   bool
-	}
-	type args struct {
-		start int
-		end   int
-	}
-	tests := []struct {
-		name   string
-		fields fields
-		args   args
-		want   bool
-	}{
-		{
-			name: "A---B---A---B",
-			fields: fields{
-				Name: "A---B---A---B",
-				MatchedIndicies: map[string]index{
-					"B": {
-						Name:  "B",
-						Start: 3,
-						End:   10,
-					},
-				},
-				LowestIndex:   0,
-				LowestWasZero: true,
-			},
-			args: args{
-				start: 1,
-				end:   6,
-			},
-			want: true,
-		},
-		{
-			name: "A---B---A---B",
-			fields: fields{
-				Name: "A---B---A---B",
-				MatchedIndicies: map[string]index{
-					"A": {
-						Name:  "A",
-						Start: 0,
-						End:   6,
-					},
-				},
-				LowestIndex:   0,
-				LowestWasZero: true,
-			},
-			args: args{
-				start: 3,
-				end:   10,
-			},
-			want: true,
-		},
-		{
-			name: "B---A---A---B",
-			fields: fields{
-				Name: "B---A---A---B",
-				MatchedIndicies: map[string]index{
-					"A": {
-						Name:  "A",
-						Start: 6,
-						End:   10,
-					},
-				},
-				LowestIndex:   0,
-				LowestWasZero: true,
-			},
-			args: args{
-				start: 0,
-				end:   14,
-			},
-			want: true,
-		},
-		{
-			name: "B---A---A---B",
-			fields: fields{
-				Name: "B---A---A---B",
-				MatchedIndicies: map[string]index{
-					"b": {
-						Name:  "B",
-						Start: 0,
-						End:   14,
-					},
-				},
-				LowestIndex:   0,
-				LowestWasZero: true,
-			},
-			args: args{
-				start: 4,
-				end:   10,
-			},
-			want: true,
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			p := &parser{
-				Name:            tt.fields.Name,
-				MatchedIndicies: tt.fields.MatchedIndicies,
-				LowestIndex:     tt.fields.LowestIndex,
-				LowestWasZero:   tt.fields.LowestWasZero,
-			}
-			if got := p.MatchedRange(tt.args.start, tt.args.end); got != tt.want {
-				t.Errorf("parser.MatchedRange() = %v, want %v", got, tt.want)
-			}
-		})
-	}
-}
-
-func TestParseNumber(t *testing.T) {
-	name := "Some.name.with.two.years.2019.2020"
-	p := parser{
-		Name:            name,
-		MatchedIndicies: map[string]index{},
-		LowestIndex:     len(name) - 1,
-		LowestWasZero:   false,
-	}
-
-	if got := p.parseNumber("year", []int{25, 29}, FindNumberOptions{}); got != 2019 {
-		t.Errorf("parser.parseNumber() = %v, want %v", got, 2019)
-	}
-
-	p.MatchedIndicies = map[string]index{}
-
-	if got := p.parseNumber("year", []int{25, 29}, FindNumberOptions{Value: 2020}); got != 2020 {
-		t.Errorf("parser.parseNumber() = %v, want %v", got, 2020)
-	}
-
-	p.MatchedIndicies = map[string]index{}
-
-	if got := p.parseNumber("year", []int{22, 29}, FindNumberOptions{NilValue: 13}); got != 13 {
-		t.Errorf("parser.parseNumber() = %v, want %v", got, 13)
-	}
-
-	p.MatchedIndicies = map[string]index{}
-
-	if got := p.parseNumber("year", []int{25, 29}, FindNumberOptions{Handler: func(i int) int {
-		return i + 1
-	}}); got != 2020 {
-		t.Errorf("parser.parseNumber() = %v, want %v", got, 2020)
-	}
-}
-
 var benchCorpus = []string{
 	"The Simpsons S28E21 720p HDTV x264-AVS",
 	"breaking.bad.s01e01.720p.bluray.x264-reward",
@@ -721,37 +573,5 @@ func BenchmarkParseName(b *testing.B) {
 	b.ReportAllocs()
 	for i := 0; b.Loop(); i++ {
 		_, _ = ParseName(benchCorpus[i%len(benchCorpus)])
-	}
-}
-
-func TestFindStringOptionalGroup(t *testing.T) {
-	tests := []struct {
-		name string
-		rx   *regexp.Regexp
-		want string
-	}{
-		{name: "b", rx: regexp.MustCompile(`(a)?(b)`), want: "b"},
-		{name: "ab", rx: regexp.MustCompile(`(a)?(b)`), want: "b"},
-		{name: "b", rx: regexp.MustCompile(`(a)?`), want: ""},
-	}
-	for _, tt := range tests {
-		t.Run(tt.rx.String()+" "+tt.name, func(t *testing.T) {
-			p := parser{Name: tt.name, MatchedIndicies: map[string]index{}, LowestIndex: len(tt.name)}
-			if got := p.FindString("test", tt.rx, FindStringOptions{}); got != tt.want {
-				t.Errorf("parser.FindString() = %q, want %q", got, tt.want)
-			}
-		})
-	}
-}
-
-func TestFindStringRecordsAllGroups(t *testing.T) {
-	p := parser{Name: "ab", MatchedIndicies: map[string]index{}, LowestIndex: 2}
-	p.FindString("test", regexp.MustCompile(`(a)(b)`), FindStringOptions{})
-
-	if !p.MatchedRange(0, 1) {
-		t.Errorf("parser.MatchedRange(0, 1) = false, want true for first group")
-	}
-	if !p.MatchedRange(1, 2) {
-		t.Errorf("parser.MatchedRange(1, 2) = false, want true for last group")
 	}
 }

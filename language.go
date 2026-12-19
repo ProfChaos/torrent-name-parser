@@ -2,8 +2,6 @@ package torrentparser
 
 import (
 	"regexp"
-	"slices"
-	"strconv"
 	"strings"
 )
 
@@ -25,33 +23,17 @@ var (
 	}
 )
 
-func (p *parser) GetLanguages() []string {
-	titleEnd := p.titleEnd()
-
-	var found []string
-	for i, loc := range languageWord.FindAllStringIndex(p.Name, -1) {
-		language := strings.ToLower(p.Name[loc[0]:loc[1]])
-		if !languages[language] || loc[0] < titleEnd || p.MatchedRange(loc[0], loc[1]) {
-			continue
-		}
-		p.AddMatchedIndex("languages"+strconv.Itoa(i), loc)
-		p.setLowestIndex(loc[0])
-
-		if !slices.Contains(found, language) {
-			found = append(found, language)
-		}
-	}
-	return found
-}
-
-func (p *parser) titleEnd() int {
-	end := -1
-	for _, r := range p.MatchedIndicies {
-		if r.Name == "year" || r.Name == "date" || r.Name == "episode" || strings.HasPrefix(r.Name, "season") {
-			if end == -1 || r.Start < end {
-				end = r.Start
+var languageRules = []rule{{
+	field: fieldLanguages,
+	collect: func(name string) []candidate {
+		var candidates []candidate
+		for _, loc := range languageWord.FindAllStringIndex(name, -1) {
+			word := strings.ToLower(name[loc[0]:loc[1]])
+			if languages[word] {
+				s := span{loc[0], loc[1]}
+				candidates = append(candidates, candidate{value: word, spans: []span{s}, match: s})
 			}
 		}
-	}
-	return max(end, 0)
-}
+		return candidates
+	},
+}}

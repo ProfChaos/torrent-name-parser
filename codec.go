@@ -11,10 +11,8 @@ var (
 	codecRemove = strings.NewReplacer(" ", "", ".", "", "-", "")
 )
 
-func (p *parser) GetCodec() string {
-	return p.FindString("codec", codecGeneral, FindStringOptions{
-		Handler: func(str string) string {
-			return strings.ToLower(codecRemove.Replace(str))
-		},
-	})
+var codecRules = []rule{
+	stringRule(fieldCodec, codecGeneral, func(s string) string {
+		return strings.ToLower(codecRemove.Replace(s))
+	}),
 }

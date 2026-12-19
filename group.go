@@ -14,28 +14,27 @@ var (
 	groupEndTags = map[string]bool{"dl": true, "rip": true, "ray": true, "hd": true, "audio": true, "subs": true}
 )
 
-func (p *parser) GetGroup() string {
-	group := p.FindString("group", groupDZon3, FindStringOptions{})
-	if group != "" {
-		return group
-	}
-
-	if !p.endsWithTag() {
-		group = p.FindString("group", groupEnd, FindStringOptions{})
-		if group != "" {
-			return group
-		}
-
-		group = p.FindString("group", groupStart, FindStringOptions{})
-		if group != "" {
-			return group
-		}
-	}
-
-	return p.FindString("group", groupBracketStart, FindStringOptions{})
+var groupRules = []rule{
+	stringRule(fieldGroup, groupDZon3, nil),
+	unlessEndsWithTag(stringRule(fieldGroup, groupEnd, nil)),
+	unlessEndsWithTag(stringRule(fieldGroup, groupStart, nil)),
+	stringRule(fieldGroup, groupBracketStart, nil),
 }
 
-func (p *parser) endsWithTag() bool {
-	loc := groupEnd.FindStringSubmatchIndex(p.Name)
-	return loc != nil && groupEndTags[strings.ToLower(p.Name[loc[2]:loc[3]])]
+// unlessEndsWithTag disables r for names ending in a tag like -DL or -Rip,
+// which would otherwise be taken for the group.
+func unlessEndsWithTag(r rule) rule {
+	collect := r.collect
+	r.collect = func(name string) []candidate {
+		if endsWithTag(name) {
+			return nil
+		}
+		return collect(name)
+	}
+	return r
+}
+
+func endsWithTag(name string) bool {
+	loc := groupEnd.FindStringSubmatchIndex(name)
+	return loc != nil && groupEndTags[strings.ToLower(name[loc[2]:loc[3]])]
 }

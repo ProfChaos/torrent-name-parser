@@ -3,7 +3,6 @@ package torrentparser
 import (
 	"cmp"
 	"fmt"
-	"maps"
 	"reflect"
 	"slices"
 	"strings"
@@ -14,8 +13,16 @@ const (
 	ansiReset = "\033[0m"
 	ansiBold  = "\033[1m"
 	ansiDim   = "\033[2m"
-	ansiRed   = "\033[31m"
 )
+
+// index is one claimed span of the name, with the whole match it came from.
+type index struct {
+	Name       string
+	Start      int
+	End        int
+	MatchStart int
+	MatchEnd   int
+}
 
 // 256-color palette cycled through so neighbouring matches are easy to tell apart
 var debugPalette = []int{39, 170, 214, 78, 204, 45, 221, 141}
@@ -27,13 +34,18 @@ func debugColor(i int) string {
 // DebugParser parses name and prints which part of the name each attribute
 // matched, followed by the parsed result.
 func DebugParser(name string) {
-	p := &parser{Name: name, MatchedIndicies: map[string]index{}, LowestIndex: len(name)}
-
 	start := time.Now()
-	torrent, err := p.Parse()
+	torrent, matches := parse(name)
 	elapsed := time.Since(start)
 
-	indices := slices.SortedFunc(maps.Values(p.MatchedIndicies), func(a, b index) int {
+	// One row per claimed span, so a season range shows both of its ends
+	var indices []index
+	for _, m := range matches {
+		for _, s := range m.spans {
+			indices = append(indices, index{Name: m.field.String(), Start: s.Start, End: s.End, MatchStart: m.match.Start, MatchEnd: m.match.End})
+		}
+	}
+	slices.SortFunc(indices, func(a, b index) int {
 		return cmp.Or(cmp.Compare(a.Start, b.Start), cmp.Compare(a.Name, b.Name))
 	})
 
@@ -63,9 +75,6 @@ func DebugParser(name string) {
 	fmt.Println()
 	fmt.Println("  " + b.String())
 	fmt.Printf("  %s%s%s %s· %s · %d matches%s\n", ansiBold, torrent.ContentType, ansiReset, ansiDim, elapsed, len(indices), ansiReset)
-	if err != nil {
-		fmt.Printf("  %serror: %s%s\n", ansiRed, err, ansiReset)
-	}
 
 	// Matches: one row per match, the rest of the regex match colored without bold
 	fmt.Printf("\n  %sMATCHES%s\n", ansiDim, ansiReset)
