@@ -82,7 +82,7 @@ func ParseName(name string) (Torrent, error) {
 
 // parse returns the parsed torrent and the matches it was built from.
 func parse(name string) (Torrent, []candidate) {
-	matches := resolve(name, collect(name))
+	matches := resolve(name, collect(newInput(name)))
 	return build(name, matches), matches
 }
 

@@ -1,18 +1,17 @@
 package torrentparser
 
-import (
-	"regexp"
-	"strings"
-)
+var codecs = newLookup(func() map[string]any {
+	m := words(nil, "dvix", "divx", "xvid", "avc", "hevc", "vvc", "av1", "vp8", "vp9")
+	// Codecs that are also written with a separator, as in H.264 or VC-1
+	for _, parts := range [][2]string{
+		{"mpeg", "2"}, {"mpeg", "4"}, {"vc", "1"},
+		{"x", "264"}, {"x", "265"}, {"x", "266"},
+		{"h", "264"}, {"h", "265"}, {"h", "266"},
+	} {
+		m[parts[0]+parts[1]] = nil
+		m[parts[0]+" "+parts[1]] = parts[0] + parts[1]
+	}
+	return m
+}())
 
-var (
-	codecGeneral = regexp.MustCompile(`(?i)(?:^|[\W_])(dvix|divx|xvid|mpeg-?[24]|vc-?1|[xh][-. ]?26[456]|avc|hevc|vvc|av1|vp[89])(?:[\W_]|$)`)
-
-	codecRemove = strings.NewReplacer(" ", "", ".", "", "-", "")
-)
-
-var codecRules = []rule{
-	stringRule(fieldCodec, codecGeneral, func(s string) string {
-		return strings.ToLower(codecRemove.Replace(s))
-	}),
-}
+var codecRules = []rule{lookupRule(fieldCodec, codecs)}

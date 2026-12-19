@@ -101,7 +101,7 @@ func (c candidate) overlaps(o candidate) bool {
 // in table order, so a later rule acts as a fallback for an earlier one.
 type rule struct {
 	field   field
-	collect func(name string) []candidate
+	collect func(in input) []candidate
 }
 
 // rules lists every rule in priority order: when two candidates overlap, the
@@ -130,11 +130,11 @@ var rules = slices.Concat(
 	languageRules,
 )
 
-// collect runs every rule against name.
-func collect(name string) []candidate {
+// collect runs every rule against the name.
+func collect(in input) []candidate {
 	var candidates []candidate
 	for priority, r := range rules {
-		for _, c := range r.collect(name) {
+		for _, c := range r.collect(in) {
 			c.field = r.field
 			c.priority = priority
 			candidates = append(candidates, c)
@@ -207,10 +207,15 @@ func regexMatches(name string, rx *regexp.Regexp) []candidate {
 	return candidates
 }
 
+// nameRule is a rule that works on the raw name rather than its tokens.
+func nameRule(f field, collect func(name string) []candidate) rule {
+	return rule{field: f, collect: func(in input) []candidate { return collect(in.name) }}
+}
+
 // stringRule reports every match of rx, with normalize applied to its text.
 func stringRule(f field, rx *regexp.Regexp, normalize func(string) string) rule {
-	return rule{field: f, collect: func(name string) []candidate {
-		candidates := regexMatches(name, rx)
+	return rule{field: f, collect: func(in input) []candidate {
+		candidates := regexMatches(in.name, rx)
 		if normalize != nil {
 			for i := range candidates {
 				candidates[i].value = normalize(candidates[i].value.(string))
@@ -222,8 +227,8 @@ func stringRule(f field, rx *regexp.Regexp, normalize func(string) string) rule 
 
 // constRule reports every match of rx with the same value.
 func constRule(f field, rx *regexp.Regexp, value any) rule {
-	return rule{field: f, collect: func(name string) []candidate {
-		candidates := regexMatches(name, rx)
+	return rule{field: f, collect: func(in input) []candidate {
+		candidates := regexMatches(in.name, rx)
 		for i := range candidates {
 			candidates[i].value = value
 		}
@@ -231,6 +236,7 @@ func constRule(f field, rx *regexp.Regexp, value any) rule {
 	}}
 }
 
-func boolRule(f field, rx *regexp.Regexp) rule {
-	return constRule(f, rx, true)
+// flagRule reports the tags in words as a true value for f.
+func flagRule(f field, keys ...string) rule {
+	return lookupRule(f, newLookup(words(true, keys...)))
 }

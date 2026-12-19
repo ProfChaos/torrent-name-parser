@@ -22,18 +22,18 @@ var dateRules = []rule{
 
 var yearRules = []rule{
 	// The last year wins, so a year in the title like Blade.Runner.2049.2017 is skipped
-	{field: fieldYear, collect: func(name string) []candidate {
+	nameRule(fieldYear, func(name string) []candidate {
 		return lastFirst(numbers(regexMatches(name, dateYear)))
-	}},
+	}),
 	// \b doesn't split on underscores, so fall back to the last year in a run like _2049_2017_
-	{field: fieldYear, collect: func(name string) []candidate {
+	nameRule(fieldYear, func(name string) []candidate {
 		candidates := numbers(regexMatches(name, dateYearUnderscore))
 		// Only the year itself is matched, so the earlier years in the run stay part of the title
 		for i := range candidates {
 			candidates[i].match = candidates[i].spans[0]
 		}
 		return lastFirst(candidates)
-	}},
+	}),
 }
 
 // numbers converts each candidate's value to an int, dropping those that aren't numbers.

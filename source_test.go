@@ -43,6 +43,16 @@ func TestParser_GetSource(t *testing.T) {
 			name: "Black.Adam.2022.1080p.TELESYNC.x264-iDiOTS.mkv",
 			want: "telesync",
 		},
+		{
+			desc: "underscores separate tags",
+			name: "show_name_s01e01_720p_hdtv_x264-grp",
+			want: "hdtv",
+		},
+		{
+			desc: "underscores separate tags",
+			name: "movie_2019_1080p_bluray_x264-grp",
+			want: "bluray",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -7,9 +7,9 @@ import (
 
 var (
 	resolutionX       = regexp.MustCompile(`(?i)[0-9]{3,4}x([0-9]{3,4})`)
-	resolution4k      = regexp.MustCompile(`(?i)\b4k\b`)
-	resolution8k      = regexp.MustCompile(`(?i)\b8k\b`)
 	resolutionGeneral = regexp.MustCompile(`(?i)[0-9]{3,4}[pi]`)
+
+	resolutionNames = newLookup(map[string]any{"4k": string(Resolution4k), "8k": string(Resolution8k)})
 )
 
 type Resolution string
@@ -37,6 +37,5 @@ func (r Resolution) Verify() bool {
 var resolutionRules = []rule{
 	stringRule(fieldResolution, resolutionX, func(s string) string { return strings.ToLower(s) + "p" }),
 	stringRule(fieldResolution, resolutionGeneral, strings.ToLower),
-	constRule(fieldResolution, resolution4k, string(Resolution4k)),
-	constRule(fieldResolution, resolution8k, string(Resolution8k)),
+	lookupRule(fieldResolution, resolutionNames),
 }

@@ -2,17 +2,38 @@ package torrentparser
 
 import (
 	"regexp"
-	"strings"
 )
 
 var (
-	sourceGeneral  = regexp.MustCompile(`(?i)\b(?:(?:HD-?)?CAM|(?:DVD|VHS)scr|TC|HDTV|R5|Blu-?ray|WEB-?(?:DL)?|(?:BR|BD|DVD|PPV|WEB|HD|(?:HD-?)?TV)-?Rip|(?:DL|WEB|BD|BR|BDRE|RE)MUX)\b`)
-	sourceTelesync = regexp.MustCompile(`(?i)\b(?:HD-?)?T(?:ELE)?S(?:YNC)?\b`)
-	sourceDvd      = regexp.MustCompile(`(?i)(DVD)(?:R[0-9])?`)
+	sources = newLookup(func() map[string]any {
+		m := words(nil,
+			"cam", "hdcam", "hd cam", "dvdscr", "vhsscr", "tc", "hdtv", "r5",
+			"bluray", "blu ray", "web", "webdl", "web dl", "hd tvrip", "hd tv rip",
+			"dlmux", "webmux", "bdmux", "brmux", "bdremux", "remux",
+		)
+		for _, rip := range []string{"br", "bd", "dvd", "ppv", "web", "hd", "tv", "hdtv"} {
+			m[rip+"rip"] = nil
+			m[rip+" rip"] = nil
+		}
+		return m
+	}())
+
+	telesync = newLookup(func() map[string]any {
+		m := map[string]any{}
+		for _, ts := range []string{"ts", "tsync", "teles", "telesync"} {
+			m[ts] = "telesync"
+			m["hd"+ts] = "telesync"
+			m["hd "+ts] = "telesync"
+		}
+		return m
+	}())
+
+	// DVD isn't required to be a word of its own, as in DVDR or HDDVD
+	sourceDvd = regexp.MustCompile(`(?i)(DVD)(?:R[0-9])?`)
 )
 
 var sourceRules = []rule{
-	stringRule(fieldSource, sourceGeneral, strings.ToLower),
-	constRule(fieldSource, sourceTelesync, "telesync"),
+	lookupRule(fieldSource, sources),
+	lookupRule(fieldSource, telesync),
 	constRule(fieldSource, sourceDvd, "dvd"),
 }

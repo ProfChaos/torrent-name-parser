@@ -25,11 +25,11 @@ var groupRules = []rule{
 // which would otherwise be taken for the group.
 func unlessEndsWithTag(r rule) rule {
 	collect := r.collect
-	r.collect = func(name string) []candidate {
-		if endsWithTag(name) {
+	r.collect = func(in input) []candidate {
+		if endsWithTag(in.name) {
 			return nil
 		}
-		return collect(name)
+		return collect(in)
 	}
 	return r
 }
