@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="444" viewBox="0 0 704 444">
+<rect width="100%" height="100%" rx="8" fill="#1e1e2e"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" fill="#e4e4ef">
+<text x="28.8" y="27" textLength="142.8" font-weight="bold" fill="#00afff">blade.runner.2049</text>
+<text x="171.6" y="27" textLength="8.4">.</text>
+<text x="180.0" y="27" textLength="33.6" font-weight="bold" fill="#d75fd7">2017</text>
+<text x="213.6" y="27" textLength="8.4">.</text>
+<text x="222.0" y="27" textLength="42.0" font-weight="bold" fill="#ffaf00">2160p</text>
+<text x="264.0" y="27" textLength="42.0">.uhd.</text>
+<text x="306.0" y="27" textLength="50.4" font-weight="bold" fill="#5fd787">bluray</text>
+<text x="356.4" y="27" textLength="8.4">.</text>
+<text x="364.8" y="27" textLength="33.6" font-weight="bold" fill="#ff5f87">x265</text>
+<text x="398.4" y="27" textLength="8.4">-</text>
+<text x="406.8" y="27" textLength="67.2" font-weight="bold" fill="#00d7ff">terminal</text>
+<text x="474.0" y="27" textLength="8.4">.</text>
+<text x="482.4" y="27" textLength="25.2" font-weight="bold" fill="#ffd75f">mkv</text>
+<text x="28.8" y="47" textLength="42.0" font-weight="bold">Movie</text>
+<text x="79.2" y="47" textLength="151.2" opacity="0.55">· 90µs · 7 matches</text>
+<text x="28.8" y="87" textLength="58.8" opacity="0.55">MATCHES</text>
+<text x="28.8" y="107" textLength="42.0" fill="#00afff">title</text>
+<text x="138.0" y="107" textLength="142.8" font-weight="bold" fill="#00afff">blade.runner.2049</text>
+<text x="280.8" y="107" textLength="336.0" opacity="0.55">.2017.2160p.uhd.bluray.x265-terminal.mkv</text>
+<text x="633.6" y="107" textLength="33.6" fill="#00afff">0-17</text>
+<text x="28.8" y="127" textLength="33.6" fill="#d75fd7">year</text>
+<text x="138.0" y="127" textLength="151.2" opacity="0.55">blade.runner.2049.</text>
+<text x="289.2" y="127" textLength="33.6" font-weight="bold" fill="#d75fd7">2017</text>
+<text x="322.8" y="127" textLength="294.0" opacity="0.55">.2160p.uhd.bluray.x265-terminal.mkv</text>
+<text x="633.6" y="127" textLength="42.0" fill="#d75fd7">18-22</text>
+<text x="28.8" y="147" textLength="84.0" fill="#ffaf00">resolution</text>
+<text x="138.0" y="147" textLength="193.2" opacity="0.55">blade.runner.2049.2017.</text>
+<text x="331.2" y="147" textLength="42.0" font-weight="bold" fill="#ffaf00">2160p</text>
+<text x="373.2" y="147" textLength="243.6" opacity="0.55">.uhd.bluray.x265-terminal.mkv</text>
+<text x="633.6" y="147" textLength="42.0" fill="#ffaf00">23-28</text>
+<text x="28.8" y="167" textLength="50.4" fill="#5fd787">source</text>
+<text x="138.0" y="167" textLength="277.2" opacity="0.55">blade.runner.2049.2017.2160p.uhd.</text>
+<text x="415.2" y="167" textLength="50.4" font-weight="bold" fill="#5fd787">bluray</text>
+<text x="465.6" y="167" textLength="151.2" opacity="0.55">.x265-terminal.mkv</text>
+<text x="633.6" y="167" textLength="42.0" fill="#5fd787">33-39</text>
+<text x="28.8" y="187" textLength="42.0" fill="#ff5f87">codec</text>
+<text x="138.0" y="187" textLength="336.0" opacity="0.55">blade.runner.2049.2017.2160p.uhd.bluray.</text>
+<text x="474.0" y="187" textLength="33.6" font-weight="bold" fill="#ff5f87">x265</text>
+<text x="507.6" y="187" textLength="109.2" opacity="0.55">-terminal.mkv</text>
+<text x="633.6" y="187" textLength="42.0" fill="#ff5f87">40-44</text>
+<text x="28.8" y="207" textLength="42.0" fill="#00d7ff">group</text>
+<text x="138.0" y="207" textLength="378.0" opacity="0.55">blade.runner.2049.2017.2160p.uhd.bluray.x265-</text>
+<text x="516.0" y="207" textLength="67.2" font-weight="bold" fill="#00d7ff">terminal</text>
+<text x="583.2" y="207" textLength="33.6" opacity="0.55">.mkv</text>
+<text x="633.6" y="207" textLength="42.0" fill="#00d7ff">45-53</text>
+<text x="28.8" y="227" textLength="75.6" fill="#ffd75f">container</text>
+<text x="138.0" y="227" textLength="453.6" opacity="0.55">blade.runner.2049.2017.2160p.uhd.bluray.x265-terminal.</text>
+<text x="591.6" y="227" textLength="25.2" font-weight="bold" fill="#ffd75f">mkv</text>
+<text x="633.6" y="227" textLength="42.0" fill="#ffd75f">54-57</text>
+<text x="28.8" y="267" textLength="50.4" opacity="0.55">RESULT</text>
+<text x="28.8" y="287" textLength="42.0" font-weight="bold">title</text>
+<text x="138.0" y="287" textLength="142.8">blade runner 2049</text>
+<text x="28.8" y="307" textLength="92.4" font-weight="bold">contentType</text>
+<text x="138.0" y="307" textLength="42.0">Movie</text>
+<text x="28.8" y="327" textLength="33.6" font-weight="bold">year</text>
+<text x="138.0" y="327" textLength="33.6">2017</text>
+<text x="28.8" y="347" textLength="84.0" font-weight="bold">resolution</text>
+<text x="138.0" y="347" textLength="42.0">2160p</text>
+<text x="28.8" y="367" textLength="75.6" font-weight="bold">container</text>
+<text x="138.0" y="367" textLength="25.2">mkv</text>
+<text x="28.8" y="387" textLength="50.4" font-weight="bold">source</text>
+<text x="138.0" y="387" textLength="50.4">bluray</text>
+<text x="28.8" y="407" textLength="42.0" font-weight="bold">codec</text>
+<text x="138.0" y="407" textLength="33.6">x265</text>
+<text x="28.8" y="427" textLength="42.0" font-weight="bold">group</text>
+<text x="138.0" y="427" textLength="67.2">terminal</text>
+</g>
+</svg>

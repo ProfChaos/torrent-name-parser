@@ -62,4 +62,4 @@ tnp -debug blade.runner.2049.2017.2160p.uhd.bluray.x265-terminal.mkv
 
 Output:
 
-![cli](docs/cli.png)
+![Debug output with each match in its own color](docs/cli.svg)
