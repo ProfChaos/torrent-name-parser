@@ -30,3 +30,18 @@
 {"name": "Chilling.Adventures.of.Sabrina.S01.1080p.NF.WEB-DL.DD5.1.x264-NTG.mp4", "title": "Chilling Adventures of Sabrina", "contentType": "tv", "resolution": "1080p", "container": "mp4", "source": "web-dl", "codec": "x264", "audio": "dd", "channels": "5.1", "group": "NTG", "seasons": [1]}
 {"name": "Crouching.Tiger.Hidden.Dragon.2000.2160p.UHD.BluRay.x265-DEPTH.mkv", "title": "Crouching Tiger Hidden Dragon", "contentType": "movie", "year": 2000, "resolution": "2160p", "container": "mkv", "source": "bluray", "codec": "x265", "group": "DEPTH"}
 {"name": "2001 A Space Odyssey.mkv", "title": "2001 A Space Odyssey", "contentType": "movie", "container": "mkv"}
+{"name": "Show.Name.1x02.HDTV.x264-LOL", "title": "Show Name", "contentType": "tv", "source": "hdtv", "codec": "x264", "group": "LOL", "seasons": [1], "episode": 2}
+{"name": "Show Name 2x05 720p", "title": "Show Name", "contentType": "tv", "resolution": "720p", "seasons": [2], "episode": 5}
+{"name": "Movie.2023.2160p.WEB-DL.DV+HDR.H265-GRP", "title": "Movie", "contentType": "movie", "year": 2023, "resolution": "2160p", "source": "web-dl", "codec": "h265", "group": "GRP", "hdr": true, "hdrTypes": ["DV"]}
+{"name": "Movie.2019.1080p.BluRay.DTS+AC3.x264-GRP", "title": "Movie", "contentType": "movie", "year": 2019, "resolution": "1080p", "source": "bluray", "codec": "x264", "audio": "dts", "group": "GRP"}
+{"name": "Movie.Part.1.1.2010.mkv", "title": "Movie Part 1 1", "contentType": "movie", "year": 2010, "container": "mkv"}
+{"name": "Movie.2020.1080p.WEB-DL.DD+5.1.H264-GRP", "title": "Movie", "contentType": "movie", "year": 2020, "resolution": "1080p", "source": "web-dl", "codec": "h264", "audio": "dd+", "channels": "5.1", "group": "GRP"}
+{"name": "Movie.2020.1080p.BluRay.DTS-HD.MA.5.1.x264-GRP", "title": "Movie", "contentType": "movie", "year": 2020, "resolution": "1080p", "source": "bluray", "codec": "x264", "audio": "dts-hd", "channels": "5.1", "group": "GRP"}
+{"name": "Movie.2020.2160p.WEB-DL.HDR10+.HEVC-GRP", "title": "Movie", "contentType": "movie", "year": 2020, "resolution": "2160p", "source": "web-dl", "codec": "hevc", "group": "GRP", "hdr": true, "hdrTypes": ["HDR10+"]}
+{"name": "Spider-Man.2002.1080p.mkv", "title": "Spider-Man", "contentType": "movie", "year": 2002, "resolution": "1080p", "container": "mkv"}
+{"name": "X-Men.2000.1080p.BluRay.x264-GRP", "title": "X-Men", "contentType": "movie", "year": 2000, "resolution": "1080p", "source": "bluray", "codec": "x264", "group": "GRP"}
+{"name": "The.French.Dispatch.1080p.WEB-DL", "title": "The French Dispatch", "contentType": "movie", "resolution": "1080p", "source": "web-dl"}
+{"name": "The.French.Dispatch.FRENCH.1080p", "title": "The French Dispatch", "contentType": "movie", "resolution": "1080p", "languages": ["french"]}
+{"name": "Movie.FRENCH.1080p.WEB-DL", "title": "Movie", "contentType": "movie", "resolution": "1080p", "source": "web-dl", "languages": ["french"]}
+{"name": "Show.Name.S01.E05.720p", "title": "Show Name", "contentType": "tv", "resolution": "720p", "seasons": [1], "episode": 5}
+{"name": "Show_Name_S02_E10_1080p", "title": "Show Name", "contentType": "tv", "resolution": "1080p", "seasons": [2], "episode": 10}

@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 var (
@@ -39,6 +40,9 @@ func findTitle(name string, matches []candidate) []candidate {
 		// words like French in The.French.Connection.1971
 		return isBoundary(c.field) || (hasBoundary && c.field == FieldLanguages)
 	})
+	if !hasBoundary {
+		matches = dropTitleLanguages(name, start, matches)
+	}
 
 	end := len(name)
 	for _, m := range matches {
@@ -57,6 +61,41 @@ func findTitle(name string, matches []candidate) []candidate {
 		matches = appendTitle(matches, FieldAlternativeTitle, name, span{start + loc[2], end})
 	}
 	return appendTitle(matches, FieldTitle, name, span{start, titleEnd})
+}
+
+// dropTitleLanguages removes language matches that are words of a title
+// without a boundary. A language is part of the title when more of the title
+// follows it before the first other match, as in The.French.Dispatch.1080p,
+// but not when only tags follow it, as in Movie.FRENCH.1080p.
+func dropTitleLanguages(name string, start int, matches []candidate) []candidate {
+	// End of the last stretch of unmatched words before the first match that
+	// isn't a language
+	wordsEnd := start
+	pos := start
+	for _, m := range matches {
+		if m.spans[0].Start < start {
+			continue
+		}
+		if hasWord(name[pos:max(pos, m.match.Start)]) {
+			wordsEnd = m.match.Start
+		}
+		if m.field != FieldLanguages {
+			pos = -1
+			break
+		}
+		pos = max(pos, m.match.End)
+	}
+	if pos >= 0 && hasWord(name[pos:]) {
+		wordsEnd = len(name)
+	}
+
+	return slices.DeleteFunc(matches, func(c candidate) bool {
+		return c.field == FieldLanguages && c.spans[0].Start >= start && c.match.End <= wordsEnd
+	})
+}
+
+func hasWord(s string) bool {
+	return strings.IndexFunc(s, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) >= 0
 }
 
 // appendTitle adds the cleaned text of s as a match for f, unless it's empty.

@@ -63,8 +63,16 @@ var channelRules = []rule{{field: FieldChannels, collect: channels}}
 
 var atmosRules = []rule{flagRule(FieldAtmos, "atmos")}
 
+// channelCodecs are the audio words a channel layout can follow, so 5.1 in
+// DDP5.1 or DTS-HD.MA.5.1 is a layout but 1.1 in Movie.Part.1.1 isn't.
+var channelCodecs = words(true,
+	"aac", "ac3", "eac3", "dd", "ddp", "dts", "hd", "ma", "truehd", "atmos",
+	"flac", "opus", "pcm", "lpcm", "mp3",
+)
+
 // channels finds audio channel layouts like 5.1 in DDP5.1, AAC2.0 or MA 5 1.
-// The digit before the separator may end a longer token, but not a number.
+// The digit before the separator may end a codec token, as in DDP5, or be a
+// token of its own right after a codec, as in AAC.2.0.
 func channels(in input) []candidate {
 	var candidates []candidate
 	for i := 1; i < len(in.tokens); i++ {
@@ -79,7 +87,11 @@ func channels(in input) []candidate {
 		if !strings.ContainsRune("12567", rune(main)) {
 			continue
 		}
-		if len(prev.text) > 1 && unicode.IsDigit(rune(prev.text[len(prev.text)-2])) {
+		codec := strings.TrimSuffix(prev.text[:len(prev.text)-1], "+")
+		if codec == "" && i >= 2 && prev.start-in.tokens[i-2].end <= 1 {
+			codec = strings.TrimSuffix(in.tokens[i-2].text, "+")
+		}
+		if channelCodecs[codec] == nil {
 			continue
 		}
 		s := span{prev.end - 1, t.end}

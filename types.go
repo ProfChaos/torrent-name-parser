@@ -48,6 +48,9 @@ func (c *ContentType) UnmarshalText(b []byte) error {
 func (c *ContentType) UnmarshalJSON(b []byte) error {
 	var n int64
 	if err := json.Unmarshal(b, &n); err == nil {
+		if n < int64(TV) || n > int64(Unknown) {
+			return fmt.Errorf("unknown content type %d", n)
+		}
 		*c = ContentType(n)
 		return nil
 	}

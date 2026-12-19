@@ -3,6 +3,8 @@ package torrentparser
 import (
 	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 var (
@@ -17,8 +19,24 @@ var (
 var groupRules = []rule{
 	stringRule(FieldGroup, groupDZon3, nil),
 	unlessEndsWithTag(stringRule(FieldGroup, groupEnd, nil)),
-	unlessEndsWithTag(stringRule(FieldGroup, groupStart, nil)),
+	unlessEndsWithTag(nameRule(FieldGroup, func(name string) []candidate {
+		return unlessTitleContinues(name, regexMatches(name, groupStart))
+	})),
 	stringRule(FieldGroup, groupBracketStart, nil),
+}
+
+// unlessTitleContinues drops group candidates followed by a capital letter.
+// Groups at the start are written like blow-action.point, all lower case, so
+// a capital after the hyphen means a hyphenated title like Spider-Man.
+func unlessTitleContinues(name string, candidates []candidate) []candidate {
+	kept := candidates[:0]
+	for _, c := range candidates {
+		next, _ := utf8.DecodeRuneInString(name[c.match.End:])
+		if !unicode.IsUpper(next) {
+			kept = append(kept, c)
+		}
+	}
+	return kept
 }
 
 // unlessEndsWithTag disables r for names ending in a tag like -DL or -Rip,

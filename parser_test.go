@@ -54,9 +54,11 @@ func TestContentTypeReadsOldNumbers(t *testing.T) {
 		}
 	}
 
-	var got ContentType
-	if err := json.Unmarshal([]byte(`"series"`), &got); err == nil {
-		t.Error(`json.Unmarshal("series") = nil, want error`)
+	for _, bad := range []string{`"series"`, `3`, `-1`} {
+		var got ContentType
+		if err := json.Unmarshal([]byte(bad), &got); err == nil {
+			t.Errorf("json.Unmarshal(%s) = nil, want error", bad)
+		}
 	}
 }
 

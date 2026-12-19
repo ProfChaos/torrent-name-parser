@@ -13,7 +13,8 @@ type input struct {
 }
 
 // token is a run of letters and digits, with a trailing + kept so tags like
-// HDR10+ stay whole. Everything between tokens is a separator.
+// HDR10+ stay whole. A + joining two words, as in DV+HDR, is a separator, and
+// so is everything else between tokens.
 type token struct {
 	text       string // lower case
 	start, end int    // byte offsets in the name
@@ -33,7 +34,7 @@ func tokenize(name string) []token {
 			start = i
 		case !isWord && start >= 0:
 			end := i
-			if r == '+' {
+			if r == '+' && !isWordStart(name[i+1:]) {
 				end += utf8.RuneLen(r)
 			}
 			tokens = append(tokens, token{text: strings.ToLower(name[start:end]), start: start, end: end})
@@ -44,6 +45,12 @@ func tokenize(name string) []token {
 		tokens = append(tokens, token{text: strings.ToLower(name[start:]), start: start, end: len(name)})
 	}
 	return tokens
+}
+
+// isWordStart reports whether s starts with a letter or digit.
+func isWordStart(s string) bool {
+	r, _ := utf8.DecodeRuneInString(s)
+	return s != "" && (unicode.IsLetter(r) || unicode.IsDigit(r))
 }
 
 // lookup finds tags made of one or more tokens, such as x264, WEB-DL or
