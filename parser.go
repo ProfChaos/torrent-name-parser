@@ -115,7 +115,9 @@ func build(matches []Match) Torrent {
 				torrent.Languages = append(torrent.Languages, language)
 			}
 		case FieldTitle:
-			torrent.Title, torrent.AlternativeTitle = cleanTitle(m.Value.(string))
+			torrent.Title = m.Value.(string)
+		case FieldAlternativeTitle:
+			torrent.AlternativeTitle = m.Value.(string)
 		}
 	}
 

@@ -103,27 +103,37 @@ func seasonRangeCandidates(rx *regexp.Regexp) func(string) []candidate {
 	}
 }
 
-// seasonNumbers reports every match of rx together as a single candidate, so
-// a name with S01E01 and S01E02 gives the seasons [1 1].
+// seasonNumbers reports the first run of matches of rx as a single
+// candidate, so S01.S02.S03 gives the seasons [1 2 3].
 func seasonNumbers(rx *regexp.Regexp) func(string) []candidate {
 	return func(name string) []candidate {
 		matches := regexMatches(name, rx)
 		if len(matches) == 0 {
 			return nil
 		}
-		combined := candidate{match: span{matches[0].match.Start, matches[len(matches)-1].match.End}}
+		var combined candidate
 		var seasons []int
-		for _, m := range matches {
+		for i, m := range matches {
+			if i > 0 && !onlySeparators(name[combined.spans[len(combined.spans)-1].End:m.spans[0].Start]) {
+				break
+			}
 			n, err := strconv.Atoi(m.value.(string))
 			if err != nil {
 				return nil
 			}
 			seasons = append(seasons, n)
 			combined.spans = append(combined.spans, m.spans...)
+			combined.match = span{matches[0].match.Start, m.match.End}
 		}
 		combined.value = seasons
 		return []candidate{combined}
 	}
+}
+
+// onlySeparators reports whether gap holds nothing but separators and the S
+// of a season, as between the seasons of S01.S02.
+func onlySeparators(gap string) bool {
+	return strings.Trim(gap, " ._-+&,/\\sS") == ""
 }
 
 func episodeNumbers(rx *regexp.Regexp) func(string) []candidate {

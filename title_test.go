@@ -6,6 +6,40 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
+func TestTitleMatchSpan(t *testing.T) {
+	tests := []struct {
+		name string
+		want map[FieldKind]string
+	}{
+		{
+			name: "Black Lagoon (Seasons 1-2 + OVAs) (BD 1080p)(HEVC x265 10bit)(Dual-Audio)(Eng-Subs)-Judas[TGx]",
+			want: map[FieldKind]string{FieldTitle: "Black Lagoon"},
+		},
+		{
+			name: "[BlurayDesuYo] Shingeki no Kyojin (Season 3) 38 (BD 1920x1080 10bit FLAC) [619BE7E0].mkv",
+			want: map[FieldKind]string{FieldTitle: "Shingeki no Kyojin"},
+		},
+		{
+			name: "En.Affare.AKA.An.Affair.2018.1080p.BluRay.x264-HANDJOB.mkv",
+			want: map[FieldKind]string{FieldTitle: "En.Affare", FieldAlternativeTitle: "An.Affair"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, matches := ParseDetailed(tt.name)
+			got := map[FieldKind]string{}
+			for _, m := range matches {
+				if m.Field == FieldTitle || m.Field == FieldAlternativeTitle {
+					got[m.Field] = tt.name[m.Start:m.End]
+				}
+			}
+			if diff := cmp.Diff(tt.want, got); diff != "" {
+				t.Errorf("matched text diff -want +got: %s", diff)
+			}
+		})
+	}
+}
+
 func TestParser_GetTitle(t *testing.T) {
 
 	tests := []struct {

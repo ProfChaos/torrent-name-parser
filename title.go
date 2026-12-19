@@ -50,9 +50,38 @@ func findTitle(name string, matches []candidate) []candidate {
 		return matches
 	}
 
-	s := span{start, end}
-	return append(matches, candidate{field: FieldTitle, value: name[start:end], spans: []span{s}, match: s})
+	// An alternative title follows AKA, as in En.Affare.AKA.An.Affair
+	titleEnd := end
+	if loc := akaTitle.FindStringSubmatchIndex(name[start:end]); loc != nil {
+		titleEnd = start + loc[0]
+		matches = appendTitle(matches, FieldAlternativeTitle, name, span{start + loc[2], end})
+	}
+	return appendTitle(matches, FieldTitle, name, span{start, titleEnd})
 }
+
+// appendTitle adds the cleaned text of s as a match for f, unless it's empty.
+// The span is narrowed to the text cleanTitle keeps, so a title cut off by a
+// match in brackets doesn't claim the opening bracket.
+func appendTitle(matches []candidate, f FieldKind, name string, s span) []candidate {
+	raw := name[s.Start:s.End]
+	trimmed := strings.TrimLeft(raw, titleTrimLeft)
+	s.Start += len(raw) - len(trimmed)
+	trimmed = strings.TrimRight(trimmed, titleTrimRight)
+	s.End = s.Start + len(trimmed)
+
+	title := cleanTitle(trimmed)
+	if title == "" {
+		return matches
+	}
+	return append(matches, candidate{field: f, value: title, spans: []span{s}, match: s})
+}
+
+const (
+	// Separators cleanTitle removes from the start of a title
+	titleTrimLeft = " ._"
+	// Separators and opening brackets cleanTitle removes from the end
+	titleTrimRight = " ._-([{"
+)
 
 func isBoundary(f FieldKind) bool {
 	return f == FieldYear || f == FieldDate || f == FieldSeasons || f == FieldEpisode
@@ -84,16 +113,9 @@ func titleBoundary(name string, start int, matches []candidate) (candidate, bool
 	return candidate{}, false
 }
 
-// cleanTitle turns the raw title into the title and alternative title.
-func cleanTitle(raw string) (string, string) {
+// cleanTitle turns separators into single spaces.
+func cleanTitle(raw string) string {
 	title := strings.Join(strings.Fields(titleSeparators.Replace(raw)), " ")
 	// A match inside brackets leaves the opening bracket at the end of the title
-	title = strings.TrimRight(title, " -([{")
-
-	loc := akaTitle.FindStringSubmatchIndex(title)
-	if len(loc) > 3 {
-		return strings.Trim(title[0:loc[0]], " "), strings.Trim(title[loc[2]:], " ")
-	}
-
-	return title, ""
+	return strings.TrimRight(title, titleTrimRight)
 }

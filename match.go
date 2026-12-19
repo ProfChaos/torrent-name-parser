@@ -33,6 +33,7 @@ const (
 	FieldColorDepth
 	FieldLanguages
 	FieldTitle
+	FieldAlternativeTitle
 )
 
 var fieldNames = [...]string{
@@ -60,6 +61,8 @@ var fieldNames = [...]string{
 	FieldColorDepth: "colorDepth",
 	FieldLanguages:  "languages",
 	FieldTitle:      "title",
+
+	FieldAlternativeTitle: "alternativeTitle",
 }
 
 // String returns the field's JSON name in Torrent.
