@@ -23,18 +23,11 @@ type candidate struct {
 	field    FieldKind
 	priority int // index of the rule that reported it, lower wins
 	value    any
-	spans    []span // the parts of the name the match claims
-	match    span   // the whole match, including any context the rule required
+	claim    span // the part of the name the match claims
+	match    span // the whole match, including any context the rule required
 }
 
-func (c candidate) overlaps(o candidate) bool {
-	for _, a := range c.spans {
-		if slices.ContainsFunc(o.spans, a.overlaps) {
-			return true
-		}
-	}
-	return false
-}
+func (c candidate) overlaps(o candidate) bool { return c.claim.overlaps(o.claim) }
 
 // rule reports candidates for one field. Rules for the same field are tried
 // in table order, so a later rule acts as a fallback for an earlier one.
@@ -72,17 +65,16 @@ var rules = slices.Concat(
 	languageRules,
 )
 
-// collect runs every rule against the name.
-func collect(in input) []candidate {
-	var candidates []candidate
+// collect runs every rule against the name and appends the candidates to dst.
+func collect(dst []candidate, in input) []candidate {
 	for priority, r := range rules {
 		for _, c := range r.collect(in) {
 			c.field = r.field
 			c.priority = priority
-			candidates = append(candidates, c)
+			dst = append(dst, c)
 		}
 	}
-	return candidates
+	return dst
 }
 
 // resolve picks the candidates that make up the result. Candidates are
@@ -93,13 +85,15 @@ func resolve(name string, candidates []candidate) []candidate {
 	return findTitle(name, resolveOverlaps(candidates))
 }
 
+// resolveOverlaps returns the accepted candidates. It reuses the memory of
+// candidates, which can't be used afterwards.
 func resolveOverlaps(candidates []candidate) []candidate {
 	slices.SortStableFunc(candidates, func(a, b candidate) int {
 		return cmp.Compare(a.priority, b.priority)
 	})
 
-	var accepted []candidate
-	filled := map[FieldKind]bool{}
+	accepted := candidates[:0]
+	var filled [len(fieldNames)]bool
 	for _, c := range candidates {
 		if filled[c.field] && !c.field.multiValued() {
 			continue
@@ -124,27 +118,21 @@ func find(matches []candidate, f FieldKind) (candidate, bool) {
 // Helpers for building rules from regular expressions.
 
 // regexMatches returns a candidate for every match of rx in name. A candidate
-// claims the capture groups that took part in the match, or the whole match
-// when rx has no groups. Its value is the text of the last claimed span.
+// claims the first capture group, or the whole match when rx has no groups,
+// and its value is the claimed text. Matches without the group are skipped.
 func regexMatches(name string, rx *regexp.Regexp) []candidate {
 	locs := rx.FindAllStringSubmatchIndex(name, -1)
 	candidates := make([]candidate, 0, len(locs))
 	for _, loc := range locs {
-		c := candidate{match: span{loc[0], loc[1]}}
-		if len(loc) == 2 {
-			c.spans = []span{c.match}
+		match := span{loc[0], loc[1]}
+		claim := match
+		if len(loc) > 2 {
+			claim = span{loc[2], loc[3]}
 		}
-		for i := 2; i < len(loc); i += 2 {
-			if loc[i] >= 0 {
-				c.spans = append(c.spans, span{loc[i], loc[i+1]})
-			}
-		}
-		if len(c.spans) == 0 {
+		if claim.start < 0 {
 			continue
 		}
-		last := c.spans[len(c.spans)-1]
-		c.value = name[last.start:last.end]
-		candidates = append(candidates, c)
+		candidates = append(candidates, candidate{value: name[claim.start:claim.end], claim: claim, match: match})
 	}
 	return candidates
 }

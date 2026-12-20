@@ -33,8 +33,8 @@ func unlessEpisodes(r rule) rule {
 	r.collect = func(in input) []candidate {
 		return slices.DeleteFunc(collect(in), func(c candidate) bool {
 			// Looking for episodes is slow, and most groups don't end in a digit
-			last := in.name[c.spans[0].end-1]
-			return last >= '0' && last <= '9' && inMultipleEpisodes(in, c.spans[0])
+			last := in.name[c.claim.end-1]
+			return last >= '0' && last <= '9' && inMultipleEpisodes(in, c.claim)
 		})
 	}
 	return r

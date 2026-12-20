@@ -92,7 +92,7 @@ func channels(in input) []candidate {
 			continue
 		}
 		s := span{prev.end - 1, t.end}
-		candidates = append(candidates, candidate{value: string(main) + "." + t.text, spans: []span{s}, match: s})
+		candidates = append(candidates, candidate{value: string(main) + "." + t.text, claim: s, match: s})
 	}
 	return candidates
 }

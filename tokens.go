@@ -9,6 +9,7 @@ import (
 // input is a name split into tokens once, before any rule runs.
 type input struct {
 	name   string
+	lower  string // name in lower case; its byte offsets can differ from name's
 	tokens []token
 }
 
@@ -21,11 +22,24 @@ type token struct {
 }
 
 func newInput(name string) input {
-	return input{name: name, tokens: tokenize(name)}
+	lower := strings.ToLower(name)
+	return input{name: name, lower: lower, tokens: tokenize(name, lower)}
 }
 
-func tokenize(name string) []token {
-	var tokens []token
+// tokenize splits name into tokens. lower is name in lower case.
+func tokenize(name, lower string) []token {
+	// Changing the case of ASCII keeps the offsets, so tokens can share the
+	// memory of lower. Other letters can change length.
+	ascii := isASCII(name)
+	text := func(start, end int) string {
+		if ascii {
+			return lower[start:end]
+		}
+		return strings.ToLower(name[start:end])
+	}
+
+	// Tokens and their separators are about five bytes long on average
+	tokens := make([]token, 0, len(name)/5+1)
 	start := -1
 	for i, r := range name {
 		isWord := unicode.IsLetter(r) || unicode.IsDigit(r)
@@ -37,14 +51,23 @@ func tokenize(name string) []token {
 			if r == '+' && !isWordStart(name[i+1:]) {
 				end += utf8.RuneLen(r)
 			}
-			tokens = append(tokens, token{text: strings.ToLower(name[start:end]), start: start, end: end})
+			tokens = append(tokens, token{text: text(start, end), start: start, end: end})
 			start = -1
 		}
 	}
 	if start >= 0 {
-		tokens = append(tokens, token{text: strings.ToLower(name[start:]), start: start, end: len(name)})
+		tokens = append(tokens, token{text: text(start, len(name)), start: start, end: len(name)})
 	}
 	return tokens
+}
+
+func isASCII(s string) bool {
+	for i := range len(s) {
+		if s[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
 }
 
 // isWordStart reports whether s starts with a letter or digit.
@@ -81,7 +104,8 @@ func words(value any, keys ...string) map[string]any {
 
 func (l lookup) find(in input) []candidate {
 	var candidates []candidate
-	var key []byte
+	// Longer than any entry, so the key usually stays on the stack
+	key := make([]byte, 0, 64)
 	for i := 0; i < len(in.tokens); {
 		var n int
 		n, key = l.match(in.tokens[i:], key)
@@ -94,7 +118,7 @@ func (l lookup) find(in input) []candidate {
 		if value == nil {
 			value = strings.ToLower(in.name[s.start:s.end])
 		}
-		candidates = append(candidates, candidate{value: value, spans: []span{s}, match: s})
+		candidates = append(candidates, candidate{value: value, claim: s, match: s})
 		i += n
 	}
 	return candidates

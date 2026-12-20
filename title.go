@@ -22,7 +22,7 @@ var (
 // episode. A name without a boundary ends the title at its first match.
 func findTitle(name string, matches []candidate) []candidate {
 	slices.SortStableFunc(matches, func(a, b candidate) int {
-		return cmp.Compare(a.spans[0].start, b.spans[0].start)
+		return cmp.Compare(a.claim.start, b.claim.start)
 	})
 
 	start := 0
@@ -32,8 +32,8 @@ func findTitle(name string, matches []candidate) []candidate {
 
 	boundary, hasBoundary := titleBoundary(name, start, matches)
 	matches = slices.DeleteFunc(matches, func(c candidate) bool {
-		pos := c.spans[0].start
-		if pos < start || (hasBoundary && pos >= boundary.spans[0].start) {
+		pos := c.claim.start
+		if pos < start || (hasBoundary && pos >= boundary.claim.start) {
 			return false
 		}
 		// Numbers titleBoundary skipped over are part of the title, and so are
@@ -46,7 +46,7 @@ func findTitle(name string, matches []candidate) []candidate {
 
 	end := len(name)
 	for _, m := range matches {
-		if m.spans[0].start >= start {
+		if m.claim.start >= start {
 			end = min(end, max(m.match.start, start))
 		}
 	}
@@ -80,7 +80,7 @@ func dropTitleWords(name string, start int, matches []candidate) []candidate {
 	wordsEnd := start
 	pos := start
 	for _, m := range matches {
-		if m.spans[0].start < start {
+		if m.claim.start < start {
 			continue
 		}
 		if hasWord(name[pos:max(pos, m.match.start)]) {
@@ -97,7 +97,7 @@ func dropTitleWords(name string, start int, matches []candidate) []candidate {
 	}
 
 	return slices.DeleteFunc(matches, func(c candidate) bool {
-		return isTitleWord(c.field) && c.spans[0].start >= start && c.match.end <= wordsEnd
+		return isTitleWord(c.field) && c.claim.start >= start && c.match.end <= wordsEnd
 	})
 }
 
@@ -119,7 +119,7 @@ func appendTitle(matches []candidate, f FieldKind, name string, s span) []candid
 	if title == "" {
 		return matches
 	}
-	return append(matches, candidate{field: f, value: title, spans: []span{s}, match: s})
+	return append(matches, candidate{field: f, value: title, claim: s, match: s})
 }
 
 const (
@@ -138,7 +138,7 @@ func isBoundary(f FieldKind) bool {
 func titleBoundary(name string, start int, matches []candidate) (candidate, bool) {
 	_, hasSeason := find(matches, FieldSeasons)
 	for i, m := range matches {
-		if !isBoundary(m.field) || m.spans[0].start < start {
+		if !isBoundary(m.field) || m.claim.start < start {
 			continue
 		}
 

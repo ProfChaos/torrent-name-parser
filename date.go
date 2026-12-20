@@ -30,7 +30,7 @@ var yearRules = []rule{
 		candidates := numbers(regexMatches(name, dateYearUnderscore))
 		// Only the year itself is matched, so the earlier years in the run stay part of the title
 		for i := range candidates {
-			candidates[i].match = candidates[i].spans[0]
+			candidates[i].match = candidates[i].claim
 		}
 		return lastFirst(candidates)
 	}),

@@ -43,11 +43,11 @@ var (
 
 // Ranges and lists are tried before single seasons.
 var seasonRules = []rule{
-	nameRule(FieldSeasons, needsSeasonWord(multipleSeasons(seasonsWord))),
+	needsSeasonWord(nameRule(FieldSeasons, multipleSeasons(seasonsWord))),
 	nameRule(FieldSeasons, multipleSeasons(seasonsS)),
-	nameRule(FieldSeasons, needsSeasonWord(multipleSeasons(seasonsJoined))),
+	needsSeasonWord(nameRule(FieldSeasons, multipleSeasons(seasonsJoined))),
 	nameRule(FieldSeasons, seasonNumbers(seasonGeneral)),
-	nameRule(FieldSeasons, needsSeasonWord(seasonNumbers(seasonSaison))),
+	needsSeasonWord(nameRule(FieldSeasons, seasonNumbers(seasonSaison))),
 	nameRule(FieldSeasons, seasonNumbers(seasonX)),
 }
 
@@ -60,16 +60,17 @@ var episodeRules = []rule{
 	nameRule(FieldEpisodes, episodeNumbers(episodeX, nextX, nextNumber)),
 }
 
-// needsSeasonWord skips collect for names without a season word. Most names
-// have none, and the regexes that require one are slow.
-func needsSeasonWord(collect func(string) []candidate) func(string) []candidate {
-	return func(name string) []candidate {
-		lower := strings.ToLower(name)
-		if !slices.ContainsFunc(seasonWords, func(word string) bool { return strings.Contains(lower, word) }) {
+// needsSeasonWord skips r for names without a season word. Most names have
+// none, and the regexes that require one are slow.
+func needsSeasonWord(r rule) rule {
+	collect := r.collect
+	r.collect = func(in input) []candidate {
+		if !slices.ContainsFunc(seasonWords, func(word string) bool { return strings.Contains(in.lower, word) }) {
 			return nil
 		}
-		return collect(name)
+		return collect(in)
 	}
+	return r
 }
 
 // multipleSeasons reports matches of rx, which has one group that runs from
@@ -84,7 +85,7 @@ func multipleSeasons(rx *regexp.Regexp) func(string) []candidate {
 				continue
 			}
 			c.value = seasons
-			c.spans[0].end = c.spans[0].start + end
+			c.claim.end = c.claim.start + end
 			kept = append(kept, c)
 		}
 		return kept
@@ -125,7 +126,7 @@ func seasonNumbers(rx *regexp.Regexp) func(string) []candidate {
 		var combined candidate
 		var seasons []int
 		for i, m := range matches {
-			if i > 0 && !onlySeparators(name[combined.spans[len(combined.spans)-1].end:m.spans[0].start]) {
+			if i > 0 && !onlySeparators(name[combined.claim.end:m.claim.start]) {
 				break
 			}
 			n, err := strconv.Atoi(m.value.(string))
@@ -133,7 +134,7 @@ func seasonNumbers(rx *regexp.Regexp) func(string) []candidate {
 				return nil
 			}
 			seasons = append(seasons, n)
-			combined.spans = append(combined.spans, m.spans...)
+			combined.claim = span{matches[0].claim.start, m.claim.end}
 			combined.match = span{matches[0].match.start, m.match.end}
 		}
 		combined.value = seasons
@@ -166,7 +167,7 @@ func episodeNumbers(rx *regexp.Regexp, next ...*regexp.Regexp) func(string) []ca
 func addEpisodes(name string, c candidate, next []*regexp.Regexp) candidate {
 	last := c.value.(int)
 	episodes := []int{last}
-	claimed := c.spans[0]
+	claimed := c.claim
 
 	for {
 		loc := firstMatch(name[claimed.end:], next)
@@ -196,7 +197,7 @@ func addEpisodes(name string, c candidate, next []*regexp.Regexp) candidate {
 	}
 
 	c.value = episodes
-	c.spans = []span{claimed}
+	c.claim = claimed
 	c.match.end = max(c.match.end, claimed.end)
 	return c
 }
@@ -220,7 +221,7 @@ func sameNumber(a, b string) bool {
 func inMultipleEpisodes(in input, s span) bool {
 	for _, r := range episodeRules {
 		for _, c := range r.collect(in) {
-			if len(c.value.([]int)) > 1 && c.spans[0].overlaps(s) {
+			if len(c.value.([]int)) > 1 && c.claim.overlaps(s) {
 				return true
 			}
 		}

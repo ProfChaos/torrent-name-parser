@@ -51,7 +51,9 @@ func Parse(name string) Torrent {
 // ParseDetailed parses a torrent name and also returns the matches the
 // result was built from, ordered by their position in the name.
 func ParseDetailed(name string) (Torrent, []Match) {
-	matches := toMatches(resolve(name, collect(newInput(name))))
+	// Most names have fewer candidates than this, which keeps them on the stack
+	var buf [16]candidate
+	matches := toMatches(resolve(name, collect(buf[:0], newInput(name))))
 	return build(matches), matches
 }
 

@@ -98,7 +98,7 @@ type Match struct {
 func toMatches(candidates []candidate) []Match {
 	matches := make([]Match, len(candidates))
 	for i, c := range candidates {
-		matches[i] = Match{Field: c.field, Start: c.spans[0].start, End: c.spans[len(c.spans)-1].end, Value: c.value}
+		matches[i] = Match{Field: c.field, Start: c.claim.start, End: c.claim.end, Value: c.value}
 	}
 	slices.SortFunc(matches, func(a, b Match) int {
 		return cmp.Or(cmp.Compare(a.Start, b.Start), cmp.Compare(a.Field, b.Field))

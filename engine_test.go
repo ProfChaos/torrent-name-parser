@@ -32,7 +32,7 @@ func TestSpanOverlaps(t *testing.T) {
 func TestResolve(t *testing.T) {
 	c := func(f FieldKind, priority int, start, end int) candidate {
 		s := span{start, end}
-		return candidate{field: f, priority: priority, value: "x", spans: []span{s}, match: s}
+		return candidate{field: f, priority: priority, value: "x", claim: s, match: s}
 	}
 
 	tests := []struct {
@@ -78,14 +78,9 @@ func TestRegexMatches(t *testing.T) {
 		want []candidate
 	}{
 		{
-			name: "b",
-			rx:   regexp.MustCompile(`(a)?(b)`),
-			want: []candidate{{value: "b", spans: []span{{0, 1}}, match: span{0, 1}}},
-		},
-		{
 			name: "ab",
-			rx:   regexp.MustCompile(`(a)?(b)`),
-			want: []candidate{{value: "b", spans: []span{{0, 1}, {1, 2}}, match: span{0, 2}}},
+			rx:   regexp.MustCompile(`a(b)`),
+			want: []candidate{{value: "b", claim: span{1, 2}, match: span{0, 2}}},
 		},
 		{
 			name: "b",
@@ -96,8 +91,8 @@ func TestRegexMatches(t *testing.T) {
 			name: "a.b",
 			rx:   regexp.MustCompile(`[ab]`),
 			want: []candidate{
-				{value: "a", spans: []span{{0, 1}}, match: span{0, 1}},
-				{value: "b", spans: []span{{2, 3}}, match: span{2, 3}},
+				{value: "a", claim: span{0, 1}, match: span{0, 1}},
+				{value: "b", claim: span{2, 3}, match: span{2, 3}},
 			},
 		},
 	}
