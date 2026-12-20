@@ -63,3 +63,7 @@ tnp -debug blade.runner.2049.2017.2160p.uhd.bluray.x265-terminal.mkv
 Output:
 
 ![Debug output with each match in its own color](docs/cli.svg)
+
+## License
+
+[MIT](LICENSE). Some regular expressions come from another project, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

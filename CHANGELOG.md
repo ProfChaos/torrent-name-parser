@@ -50,6 +50,7 @@ Parse the names again, or convert the stored JSON first: `0` is `"tv"`, `1` is
 
 ### Added
 
+- An MIT license.
 - `ParseDetailed` also returns which part of the name each value came from.
 - Episode ranges and lists, such as `S01E01-E03` and `S01E01E02`, and episode
   numbers of four digits.
