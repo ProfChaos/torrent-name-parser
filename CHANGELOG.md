@@ -62,3 +62,5 @@ Parse the names again, or convert the stored JSON first: `0` is `"tv"`, `1` is
 - Only 19xx and 20xx count as years.
 - Hyphenated titles such as `Spider-Man` are no longer read as a group.
 - Language words stay in the title, as in `The.French.Dispatch`.
+- A title that starts with a word such as `Proper` or `Extended` is no longer
+  empty, as in `Proper.Manners.2019`.

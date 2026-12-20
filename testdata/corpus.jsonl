@@ -50,6 +50,11 @@
 {"name": "Retail.Therapy.2019.1080p.WEB.x264-GRP", "title": "Retail Therapy", "contentType": "movie", "year": 2019, "resolution": "1080p", "source": "web", "codec": "x264", "group": "GRP"}
 {"name": "Retail.Therapy.1080p.mkv", "title": "Retail Therapy", "contentType": "movie", "resolution": "1080p", "container": "mkv"}
 {"name": "Movie.RETAIL.DVDRip.XviD-GRP", "title": "Movie", "contentType": "movie", "retail": true, "source": "dvdrip", "codec": "xvid", "group": "GRP"}
+{"name": "Proper.Manners.2019.1080p.mkv", "title": "Proper Manners", "contentType": "movie", "year": 2019, "resolution": "1080p", "container": "mkv"}
+{"name": "Extended.Family.S01E02.1080p.mkv", "title": "Extended Family", "contentType": "tv", "seasons": [1], "episodes": [2], "resolution": "1080p", "container": "mkv"}
+{"name": "Proper.Manners.1080p.mkv", "title": "Proper Manners", "contentType": "movie", "resolution": "1080p", "container": "mkv"}
+{"name": "[Group] Convert 2019 1080p", "title": "Convert", "contentType": "movie", "year": 2019, "resolution": "1080p", "group": "Group"}
+{"name": "Movie.EXTENDED.2019.1080p.mkv", "title": "Movie", "contentType": "movie", "year": 2019, "extended": true, "resolution": "1080p", "container": "mkv"}
 {"name": "Keep.12.Going.1080p.mkv", "title": "Keep 12 Going", "contentType": "movie", "resolution": "1080p", "container": "mkv"}
 {"name": "Some.Movie.360p.x264-GRP", "title": "Some Movie", "contentType": "movie", "codec": "x264", "group": "GRP"}
 {"name": "Movie.2019.5555.1080p", "title": "Movie", "contentType": "movie", "year": 2019, "resolution": "1080p"}

@@ -38,7 +38,13 @@ func findTitle(name string, matches []candidate) []candidate {
 		}
 		// Numbers titleBoundary skipped over are part of the title, and so are
 		// words like French in The.French.Connection.1971
-		return isBoundary(c.field) || (hasBoundary && isTitleWord(c.field))
+		if isBoundary(c.field) || (hasBoundary && isTitleWord(c.field)) {
+			return true
+		}
+		// A title can't be empty, so a flag where it starts is part of it, as in
+		// Proper.Manners.2019. Later flags are kept, since tags are also written
+		// before the year, as in Movie.EXTENDED.2019.
+		return isFlag(c.field) && !hasWord(name[start:pos])
 	})
 	if !hasBoundary {
 		matches = dropTitleWords(name, start, matches)
@@ -61,6 +67,17 @@ func findTitle(name string, matches []candidate) []candidate {
 		matches = appendTitle(matches, FieldAlternativeTitle, name, span{start + loc[2], end})
 	}
 	return appendTitle(matches, FieldTitle, name, span{start, titleEnd})
+}
+
+// isFlag reports whether f is set by a word such as PROPER or EXTENDED, rather
+// than by a value.
+func isFlag(f FieldKind) bool {
+	switch f {
+	case FieldExtended, FieldUnrated, FieldProper, FieldRepack, FieldConvert, FieldHardcoded, FieldRemastered, FieldRetail:
+		return true
+	default:
+		return false
+	}
 }
 
 // isTitleWord reports whether the tags of f are ordinary words that titles
