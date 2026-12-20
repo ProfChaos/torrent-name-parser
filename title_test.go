@@ -40,8 +40,7 @@ func TestTitleMatchSpan(t *testing.T) {
 	}
 }
 
-func TestParser_GetTitle(t *testing.T) {
-
+func TestTitle(t *testing.T) {
 	tests := []struct {
 		name             string
 		title            string
@@ -109,7 +108,7 @@ func TestParser_GetTitle(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
+			p := Parse(tt.name)
 			if !cmp.Equal(tt.title, p.Title) {
 				t.Errorf("diff -want +got: %s", cmp.Diff(tt.title, p.Title))
 			}

@@ -6,7 +6,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-func TestParser_GetSeason(t *testing.T) {
+func TestSingleSeason(t *testing.T) {
 	tests := []struct {
 		name string
 		want int
@@ -58,7 +58,7 @@ func TestParser_GetSeason(t *testing.T) {
 	}
 }
 
-func TestParser_GetSeasonsNoEpisodes(t *testing.T) {
+func TestSeasonsWithoutEpisodes(t *testing.T) {
 	tests := []struct {
 		name string
 		want []int
@@ -145,7 +145,7 @@ func TestParser_GetSeasonsNoEpisodes(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
+			p := Parse(tt.name)
 			if !cmp.Equal(tt.want, p.Seasons) {
 				t.Errorf("diff -want +got: %s", cmp.Diff(tt.want, p.Seasons))
 			}
@@ -156,7 +156,7 @@ func TestParser_GetSeasonsNoEpisodes(t *testing.T) {
 	}
 }
 
-func TestParser_GetEpisode(t *testing.T) {
+func TestSingleEpisode(t *testing.T) {
 	tests := []struct {
 		name string
 		want int
@@ -205,7 +205,7 @@ func TestParser_GetEpisode(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
+			p := Parse(tt.name)
 			if len(p.Episodes) != 1 || p.Episodes[0] != tt.want {
 				t.Errorf("Episodes = %v, want [%v]", p.Episodes, tt.want)
 			}

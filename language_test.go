@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestParser_GetLanguages(t *testing.T) {
+func TestLanguages(t *testing.T) {
 	tests := []struct {
 		name      string
 		want      []string
@@ -79,12 +79,12 @@ func TestParser_GetLanguages(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
+			p := Parse(tt.name)
 			if !slices.Equal(p.Languages, tt.want) {
-				t.Errorf("Parser.GetLanguages() = %v, want %v", p.Languages, tt.want)
+				t.Errorf("Languages = %q, want %q", p.Languages, tt.want)
 			}
 			if p.Title != tt.wantTitle {
-				t.Errorf("Parser.GetTitles() = %v, want %v", p.Title, tt.wantTitle)
+				t.Errorf("Title = %q, want %q", p.Title, tt.wantTitle)
 			}
 		})
 	}

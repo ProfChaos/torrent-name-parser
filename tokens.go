@@ -92,7 +92,7 @@ func (l lookup) find(in input) []candidate {
 		s := span{in.tokens[i].start, in.tokens[i+n-1].end}
 		value := l.words[string(key)]
 		if value == nil {
-			value = strings.ToLower(in.name[s.Start:s.End])
+			value = strings.ToLower(in.name[s.start:s.end])
 		}
 		candidates = append(candidates, candidate{value: value, spans: []span{s}, match: s})
 		i += n

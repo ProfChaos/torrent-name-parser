@@ -2,7 +2,7 @@ package torrentparser
 
 import "testing"
 
-func TestParser_GetResolution(t *testing.T) {
+func TestResolution(t *testing.T) {
 	tests := []struct {
 		name string
 		want Resolution
@@ -46,9 +46,8 @@ func TestParser_GetResolution(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.Resolution; got != tt.want {
-				t.Errorf("Parser.GetResolution() = %v, want %v", got, tt.want)
+			if got := Parse(tt.name).Resolution; got != tt.want {
+				t.Errorf("Resolution = %q, want %q", got, tt.want)
 			}
 		})
 	}

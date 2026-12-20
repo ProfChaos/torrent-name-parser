@@ -2,7 +2,7 @@ package torrentparser
 
 import "testing"
 
-func TestParser_GetGroup(t *testing.T) {
+func TestGroup(t *testing.T) {
 	tests := []struct {
 		name string
 		want string
@@ -62,9 +62,8 @@ func TestParser_GetGroup(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.Group; got != tt.want {
-				t.Errorf("Parser.GetGroup() = %v, want %v", got, tt.want)
+			if got := Parse(tt.name).Group; got != tt.want {
+				t.Errorf("Group = %q, want %q", got, tt.want)
 			}
 		})
 	}

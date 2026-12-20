@@ -1,11 +1,21 @@
 package torrentparser
 
 import (
+	"database/sql"
+	"database/sql/driver"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+)
+
+// Checked here so that the package itself doesn't import database/sql.
+var (
+	_ sql.Scanner   = (*Torrent)(nil)
+	_ driver.Valuer = Torrent{}
 )
 
 func TestContentType(t *testing.T) {
@@ -98,9 +108,86 @@ func TestParseNameIsParse(t *testing.T) {
 	}
 }
 
-func TestDebugParser(t *testing.T) {
-	DebugParser("Star.Wars.Episode.IX.The.Rise.of.Skywalker.2019.2160p.WEB-DL.DDP5.1.Atmos.HEVC-BLUTONiUM.mkv")
+func TestScanReplaces(t *testing.T) {
+	torrent := Parse("Show.S01E01.1080p.WEB.H264-GRP")
+	if err := torrent.Scan(`{"title":"Other"}`); err != nil {
+		t.Fatal(err)
+	}
+	want := Torrent{Title: "Other"}
+	if diff := cmp.Diff(want, torrent); diff != "" {
+		t.Errorf("diff -want +got: %s", diff)
+	}
+
+	for _, bad := range []any{nil, 1000, `{"title":"Half","year":"x"}`} {
+		if err := torrent.Scan(bad); err == nil {
+			t.Errorf("Scan(%v) = nil, want error", bad)
+		}
+		if diff := cmp.Diff(want, torrent); diff != "" {
+			t.Errorf("Scan(%v) changed the torrent, diff -want +got: %s", bad, diff)
+		}
+	}
 }
+
+func TestScanNullable(t *testing.T) {
+	var torrent sql.Null[Torrent]
+	if err := torrent.Scan(nil); err != nil || torrent.Valid {
+		t.Errorf("Scan(nil) = %v, Valid = %v, want no error and false", err, torrent.Valid)
+	}
+	if err := torrent.Scan(`{"title":"Other"}`); err != nil {
+		t.Fatal(err)
+	}
+	if !torrent.Valid || torrent.V.Title != "Other" {
+		t.Errorf("Scan = %+v, want a valid torrent", torrent)
+	}
+}
+
+func TestNothingFoundIsUnknown(t *testing.T) {
+	for _, name := range []string{"", "..."} {
+		if diff := cmp.Diff(Torrent{ContentType: Unknown}, Parse(name)); diff != "" {
+			t.Errorf("Parse(%q) diff -want +got: %s", name, diff)
+		}
+	}
+}
+
+func TestFieldKindString(t *testing.T) {
+	for f := range FieldKind(len(fieldNames)) {
+		if f.String() == "" {
+			t.Errorf("FieldKind %d has no name", int(f))
+		}
+	}
+	for f, want := range map[FieldKind]string{
+		FieldTitle:                 "title",
+		-1:                         "FieldKind(-1)",
+		FieldKind(len(fieldNames)): fmt.Sprintf("FieldKind(%d)", len(fieldNames)),
+	} {
+		if got := f.String(); got != want {
+			t.Errorf("String() = %q, want %q", got, want)
+		}
+	}
+}
+
+func TestDebugParser(t *testing.T) {
+	var b strings.Builder
+	if err := DebugParser(&b, "Show.Name.S01E02.1080p.WEB.H264-GRP"); err != nil {
+		t.Fatal(err)
+	}
+	got := ansiCode.ReplaceAllString(b.String(), "")
+	for _, want := range []string{"Show.Name.S01E02.1080p.WEB.H264-GRP", "MATCHES", "RESULT", "Show Name", "1080p"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("DebugParser() = %s\nwant it to contain %q", got, want)
+		}
+	}
+
+	if err := DebugParser(failingWriter{}, "Show"); !errors.Is(err, errWrite) {
+		t.Errorf("DebugParser() = %v, want %v", err, errWrite)
+	}
+}
+
+var errWrite = errors.New("write failed")
+
+type failingWriter struct{}
+
+func (failingWriter) Write([]byte) (int, error) { return 0, errWrite }
 
 var benchCorpus = []string{
 	"The Simpsons S28E21 720p HDTV x264-AVS",

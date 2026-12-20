@@ -23,7 +23,8 @@ var (
 	extendedRules   = []rule{flagRule(FieldExtended, "extended")}
 	properRules     = []rule{flagRule(FieldProper, "proper")}
 	convertRules    = []rule{flagRule(FieldConvert, "convert")}
-	hdrRules        = []rule{lookupRule(FieldHdr, hdrTypes)}
+	retailRules     = []rule{flagRule(FieldRetail, "retail")}
+	hdrRules        = []rule{lookupRule(FieldHDR, hdrTypes)}
 	regionRules     = []rule{stringRule(FieldRegion, regionGeneral, nil)}
 	containerRules  = []rule{stringRule(FieldContainer, containerGeneral, strings.ToLower)}
 )

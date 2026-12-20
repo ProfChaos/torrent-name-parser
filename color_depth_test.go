@@ -2,7 +2,7 @@ package torrentparser
 
 import "testing"
 
-func TestParser_GetColorDepth(t *testing.T) {
+func TestColorDepth(t *testing.T) {
 	tests := []struct {
 		name string
 		want string
@@ -50,9 +50,8 @@ func TestParser_GetColorDepth(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.ColorDepth; got != tt.want {
-				t.Errorf("Parser.GetColorDepth() = %v, want %v", got, tt.want)
+			if got := Parse(tt.name).ColorDepth; got != tt.want {
+				t.Errorf("ColorDepth = %q, want %q", got, tt.want)
 			}
 		})
 	}

@@ -84,7 +84,7 @@ func multipleSeasons(rx *regexp.Regexp) func(string) []candidate {
 				continue
 			}
 			c.value = seasons
-			c.spans[0].End = c.spans[0].Start + end
+			c.spans[0].end = c.spans[0].start + end
 			kept = append(kept, c)
 		}
 		return kept
@@ -125,7 +125,7 @@ func seasonNumbers(rx *regexp.Regexp) func(string) []candidate {
 		var combined candidate
 		var seasons []int
 		for i, m := range matches {
-			if i > 0 && !onlySeparators(name[combined.spans[len(combined.spans)-1].End:m.spans[0].Start]) {
+			if i > 0 && !onlySeparators(name[combined.spans[len(combined.spans)-1].end:m.spans[0].start]) {
 				break
 			}
 			n, err := strconv.Atoi(m.value.(string))
@@ -134,7 +134,7 @@ func seasonNumbers(rx *regexp.Regexp) func(string) []candidate {
 			}
 			seasons = append(seasons, n)
 			combined.spans = append(combined.spans, m.spans...)
-			combined.match = span{matches[0].match.Start, m.match.End}
+			combined.match = span{matches[0].match.start, m.match.end}
 		}
 		combined.value = seasons
 		return []candidate{combined}
@@ -169,12 +169,12 @@ func addEpisodes(name string, c candidate, next []*regexp.Regexp) candidate {
 	claimed := c.spans[0]
 
 	for {
-		loc := firstMatch(name[claimed.End:], next)
+		loc := firstMatch(name[claimed.end:], next)
 		if loc == nil {
 			break
 		}
-		rest := name[claimed.End:]
-		if loc[2] >= 0 && loc[2] < loc[3] && !sameNumber(number.FindString(name[c.match.Start:]), rest[loc[2]:loc[3]]) {
+		rest := name[claimed.end:]
+		if loc[2] >= 0 && loc[2] < loc[3] && !sameNumber(number.FindString(name[c.match.start:]), rest[loc[2]:loc[3]]) {
 			break
 		}
 		n, err := strconv.Atoi(rest[loc[4]:loc[5]])
@@ -192,12 +192,12 @@ func addEpisodes(name string, c candidate, next []*regexp.Regexp) candidate {
 			episodes = append(episodes, n)
 		}
 		last = n
-		claimed.End += loc[5]
+		claimed.end += loc[5]
 	}
 
 	c.value = episodes
 	c.spans = []span{claimed}
-	c.match.End = max(c.match.End, claimed.End)
+	c.match.end = max(c.match.end, claimed.end)
 	return c
 }
 

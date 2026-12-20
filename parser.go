@@ -1,9 +1,16 @@
+// Package torrentparser reads the title, year, season, resolution and other
+// attributes of a release from its torrent name.
+//
+// Use [Parse] for the result alone, or [ParseDetailed] to also learn which
+// part of the name each value came from.
 package torrentparser
 
 import (
 	"slices"
 )
 
+// Torrent holds the attributes found in a torrent name. An attribute that
+// isn't in the name has its zero value.
 type Torrent struct {
 	Title            string      `json:"title"`
 	AlternativeTitle string      `json:"alternativeTitle"`
@@ -29,8 +36,8 @@ type Torrent struct {
 	Seasons          []int       `json:"seasons"`
 	Episodes         []int       `json:"episodes"`
 	Languages        []string    `json:"languages"`
-	Hdr              bool        `json:"hdr"`
-	HdrTypes         []string    `json:"hdrTypes"`
+	HDR              bool        `json:"hdr"`
+	HDRTypes         []string    `json:"hdrTypes"` // like HDR10 or DV; empty for plain HDR
 	ColorDepth       string      `json:"colorDepth"`
 	Date             string      `json:"date"`
 }
@@ -72,7 +79,7 @@ func build(matches []Match) Torrent {
 		case FieldConvert:
 			torrent.Convert = true
 		case FieldResolution:
-			if r := Resolution(m.Value.(string)); r.Verify() {
+			if r := Resolution(m.Value.(string)); r.Valid() {
 				torrent.Resolution = r
 			}
 		case FieldDate:
@@ -85,6 +92,8 @@ func build(matches []Match) Torrent {
 			torrent.Hardcoded = true
 		case FieldRemastered:
 			torrent.Remastered = true
+		case FieldRetail:
+			torrent.Retail = true
 		case FieldRegion:
 			torrent.Region = m.Value.(string)
 		case FieldSource:
@@ -103,10 +112,10 @@ func build(matches []Match) Torrent {
 			torrent.Episodes = m.Value.([]int)
 		case FieldUnrated:
 			torrent.Unrated = true
-		case FieldHdr:
-			torrent.Hdr = true
-			if hdrType := m.Value.(string); hdrType != "HDR" && !slices.Contains(torrent.HdrTypes, hdrType) {
-				torrent.HdrTypes = append(torrent.HdrTypes, hdrType)
+		case FieldHDR:
+			torrent.HDR = true
+			if hdrType := m.Value.(string); hdrType != "HDR" && !slices.Contains(torrent.HDRTypes, hdrType) {
+				torrent.HDRTypes = append(torrent.HDRTypes, hdrType)
 			}
 		case FieldColorDepth:
 			torrent.ColorDepth = m.Value.(string)
@@ -121,9 +130,12 @@ func build(matches []Match) Torrent {
 		}
 	}
 
-	if len(torrent.Episodes) > 0 || torrent.Date != "" || len(torrent.Seasons) > 0 {
+	switch {
+	case len(matches) == 0:
+		torrent.ContentType = Unknown
+	case len(torrent.Episodes) > 0 || torrent.Date != "" || len(torrent.Seasons) > 0:
 		torrent.ContentType = TV
-	} else {
+	default:
 		torrent.ContentType = Movie
 	}
 

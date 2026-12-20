@@ -6,15 +6,26 @@ import (
 	"fmt"
 )
 
-// Scan reads a Torrent stored as JSON. It implements sql.Scanner.
+// Scan replaces t with a Torrent stored as JSON. It implements sql.Scanner.
+// NULL is an error; scan a nullable column into a sql.Null[Torrent]. When Scan
+// fails, t is unchanged.
 func (t *Torrent) Scan(value any) error {
+	var b []byte
 	switch v := value.(type) {
 	case string:
-		return json.Unmarshal([]byte(v), t)
+		b = []byte(v)
 	case []byte:
-		return json.Unmarshal(v, t)
+		b = v
+	default:
+		return fmt.Errorf("unsupported type: %T", value)
 	}
-	return fmt.Errorf("unsupported type: %T", value)
+
+	var scanned Torrent
+	if err := json.Unmarshal(b, &scanned); err != nil {
+		return err
+	}
+	*t = scanned
+	return nil
 }
 
 // Value stores t as JSON. It implements driver.Valuer.

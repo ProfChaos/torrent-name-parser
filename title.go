@@ -22,32 +22,32 @@ var (
 // episode. A name without a boundary ends the title at its first match.
 func findTitle(name string, matches []candidate) []candidate {
 	slices.SortStableFunc(matches, func(a, b candidate) int {
-		return cmp.Compare(a.spans[0].Start, b.spans[0].Start)
+		return cmp.Compare(a.spans[0].start, b.spans[0].start)
 	})
 
 	start := 0
-	if group, ok := find(matches, FieldGroup); ok && group.match.Start == 0 {
-		start = group.match.End
+	if group, ok := find(matches, FieldGroup); ok && group.match.start == 0 {
+		start = group.match.end
 	}
 
 	boundary, hasBoundary := titleBoundary(name, start, matches)
 	matches = slices.DeleteFunc(matches, func(c candidate) bool {
-		pos := c.spans[0].Start
-		if pos < start || (hasBoundary && pos >= boundary.spans[0].Start) {
+		pos := c.spans[0].start
+		if pos < start || (hasBoundary && pos >= boundary.spans[0].start) {
 			return false
 		}
 		// Numbers titleBoundary skipped over are part of the title, and so are
 		// words like French in The.French.Connection.1971
-		return isBoundary(c.field) || (hasBoundary && c.field == FieldLanguages)
+		return isBoundary(c.field) || (hasBoundary && isTitleWord(c.field))
 	})
 	if !hasBoundary {
-		matches = dropTitleLanguages(name, start, matches)
+		matches = dropTitleWords(name, start, matches)
 	}
 
 	end := len(name)
 	for _, m := range matches {
-		if m.spans[0].Start >= start {
-			end = min(end, max(m.match.Start, start))
+		if m.spans[0].start >= start {
+			end = min(end, max(m.match.start, start))
 		}
 	}
 	if end <= start {
@@ -63,34 +63,41 @@ func findTitle(name string, matches []candidate) []candidate {
 	return appendTitle(matches, FieldTitle, name, span{start, titleEnd})
 }
 
-// dropTitleLanguages removes language matches that are words of a title
-// without a boundary. A language is part of the title when more of the title
-// follows it before the first other match, as in The.French.Dispatch.1080p,
-// but not when only tags follow it, as in Movie.FRENCH.1080p.
-func dropTitleLanguages(name string, start int, matches []candidate) []candidate {
+// isTitleWord reports whether the tags of f are ordinary words that titles
+// also use, like French or Retail.
+func isTitleWord(f FieldKind) bool {
+	return f == FieldLanguages || f == FieldRetail
+}
+
+// dropTitleWords removes matches for which isTitleWord holds and that are part
+// of a title without a boundary. A word is part of the title when more of the
+// title follows it before the first other match, as in
+// The.French.Dispatch.1080p, but not when only tags follow it, as in
+// Movie.FRENCH.1080p.
+func dropTitleWords(name string, start int, matches []candidate) []candidate {
 	// End of the last stretch of unmatched words before the first match that
-	// isn't a language
+	// can't be a title word
 	wordsEnd := start
 	pos := start
 	for _, m := range matches {
-		if m.spans[0].Start < start {
+		if m.spans[0].start < start {
 			continue
 		}
-		if hasWord(name[pos:max(pos, m.match.Start)]) {
-			wordsEnd = m.match.Start
+		if hasWord(name[pos:max(pos, m.match.start)]) {
+			wordsEnd = m.match.start
 		}
-		if m.field != FieldLanguages {
+		if !isTitleWord(m.field) {
 			pos = -1
 			break
 		}
-		pos = max(pos, m.match.End)
+		pos = max(pos, m.match.end)
 	}
 	if pos >= 0 && hasWord(name[pos:]) {
 		wordsEnd = len(name)
 	}
 
 	return slices.DeleteFunc(matches, func(c candidate) bool {
-		return c.field == FieldLanguages && c.spans[0].Start >= start && c.match.End <= wordsEnd
+		return isTitleWord(c.field) && c.spans[0].start >= start && c.match.end <= wordsEnd
 	})
 }
 
@@ -102,11 +109,11 @@ func hasWord(s string) bool {
 // The span is narrowed to the text cleanTitle keeps, so a title cut off by a
 // match in brackets doesn't claim the opening bracket.
 func appendTitle(matches []candidate, f FieldKind, name string, s span) []candidate {
-	raw := name[s.Start:s.End]
+	raw := name[s.start:s.end]
 	trimmed := strings.TrimLeft(raw, titleTrimLeft)
-	s.Start += len(raw) - len(trimmed)
+	s.start += len(raw) - len(trimmed)
 	trimmed = strings.TrimRight(trimmed, titleTrimRight)
-	s.End = s.Start + len(trimmed)
+	s.end = s.start + len(trimmed)
 
 	title := cleanTitle(trimmed)
 	if title == "" {
@@ -131,13 +138,13 @@ func isBoundary(f FieldKind) bool {
 func titleBoundary(name string, start int, matches []candidate) (candidate, bool) {
 	_, hasSeason := find(matches, FieldSeasons)
 	for i, m := range matches {
-		if !isBoundary(m.field) || m.spans[0].Start < start {
+		if !isBoundary(m.field) || m.spans[0].start < start {
 			continue
 		}
 
 		// A title can't be empty, so a year where it starts is part of it,
 		// as in 2001.A.Space.Odyssey
-		if m.field == FieldYear && strings.Trim(name[start:m.match.Start], " ._-[(") == "" {
+		if m.field == FieldYear && strings.Trim(name[start:m.match.start], " ._-[(") == "" {
 			continue
 		}
 

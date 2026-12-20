@@ -2,6 +2,7 @@ package torrentparser
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -49,14 +50,10 @@ var audioRules = []rule{
 // beforeChannels keeps the candidates that end a word or are followed by a
 // channel layout, so DD5.1 matches but DDR doesn't.
 func beforeChannels(name string, candidates []candidate) []candidate {
-	kept := candidates[:0]
-	for _, c := range candidates {
-		next, _ := utf8.DecodeRuneInString(name[c.match.End:])
-		if c.match.End == len(name) || !unicode.IsLetter(next) {
-			kept = append(kept, c)
-		}
-	}
-	return kept
+	return slices.DeleteFunc(candidates, func(c candidate) bool {
+		next, _ := utf8.DecodeRuneInString(name[c.match.end:])
+		return unicode.IsLetter(next)
+	})
 }
 
 var channelRules = []rule{{field: FieldChannels, collect: channels}}

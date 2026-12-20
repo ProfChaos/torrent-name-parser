@@ -2,8 +2,7 @@ package torrentparser
 
 import "testing"
 
-func TestParser_GetAudio(t *testing.T) {
-
+func TestAudio(t *testing.T) {
 	tests := []struct {
 		name     string
 		want     Audio

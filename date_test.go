@@ -4,7 +4,7 @@ import (
 	"testing"
 )
 
-func TestParser_GetDate(t *testing.T) {
+func TestDate(t *testing.T) {
 	tests := []struct {
 		name string
 		want string
@@ -36,15 +36,14 @@ func TestParser_GetDate(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.Date; got != tt.want {
-				t.Errorf("Parser.GetDate() = %v, want %v", got, tt.want)
+			if got := Parse(tt.name).Date; got != tt.want {
+				t.Errorf("Date = %q, want %q", got, tt.want)
 			}
 		})
 	}
 }
 
-func TestParser_GetYear(t *testing.T) {
+func TestYear(t *testing.T) {
 	tests := []struct {
 		name string
 		want int
@@ -86,9 +85,8 @@ func TestParser_GetYear(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.Year; got != tt.want {
-				t.Errorf("Parser.GetYear() = %v, want %v", got, tt.want)
+			if got := Parse(tt.name).Year; got != tt.want {
+				t.Errorf("Year = %d, want %d", got, tt.want)
 			}
 		})
 	}

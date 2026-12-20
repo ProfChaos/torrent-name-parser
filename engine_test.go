@@ -52,8 +52,8 @@ func TestResolve(t *testing.T) {
 		},
 		{
 			name:       "multi valued field keeps every candidate",
-			candidates: []candidate{c(FieldHdr, 0, 0, 2), c(FieldHdr, 0, 5, 7)},
-			want:       []candidate{c(FieldHdr, 0, 0, 2), c(FieldHdr, 0, 5, 7)},
+			candidates: []candidate{c(FieldHDR, 0, 0, 2), c(FieldHDR, 0, 5, 7)},
+			want:       []candidate{c(FieldHDR, 0, 0, 2), c(FieldHDR, 0, 5, 7)},
 		},
 		{
 			name:       "fallback is used when the first candidate is taken",

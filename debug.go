@@ -1,9 +1,9 @@
 package torrentparser
 
 import (
+	"bytes"
 	"fmt"
 	"io"
-	"os"
 	"reflect"
 	"strings"
 	"time"
@@ -22,15 +22,21 @@ func debugColor(i int) string {
 	return fmt.Sprintf("\033[38;5;%dm", debugPalette[i%len(debugPalette)])
 }
 
-// DebugParser parses name and prints which part of the name each attribute
-// matched, followed by the parsed result.
-func DebugParser(name string) {
+// DebugParser parses name and writes to w which part of the name each
+// attribute matched, followed by the parsed result. The output is colored with
+// ANSI escape codes.
+func DebugParser(w io.Writer, name string) error {
 	start := time.Now()
 	torrent, matches := ParseDetailed(name)
-	writeDebug(os.Stdout, name, torrent, matches, time.Since(start))
+	elapsed := time.Since(start)
+
+	var b bytes.Buffer
+	writeDebug(&b, name, torrent, matches, elapsed)
+	_, err := b.WriteTo(w)
+	return err
 }
 
-// writeDebug writes the output of DebugParser to w.
+// writeDebug writes the output of DebugParser to w, which must not fail.
 func writeDebug(w io.Writer, name string, torrent Torrent, matches []Match, elapsed time.Duration) {
 	fields := debugFields(torrent)
 

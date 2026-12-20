@@ -5,14 +5,16 @@ import (
 	"strings"
 )
 
+// ContentType tells series and films apart.
 type ContentType int64
 
 const (
-	TV ContentType = iota
-	Movie
-	Unknown
+	Unknown ContentType = iota // nothing was found in the name
+	TV                         // the name has a season, episode or date
+	Movie                      // everything else
 )
 
+// String returns "TV", "Movie" or "Unknown".
 func (c ContentType) String() string {
 	switch c {
 	case TV:
@@ -29,6 +31,7 @@ func (c ContentType) MarshalText() ([]byte, error) {
 	return []byte(strings.ToLower(c.String())), nil
 }
 
+// UnmarshalText decodes the output of MarshalText, ignoring case.
 func (c *ContentType) UnmarshalText(b []byte) error {
 	switch strings.ToLower(string(b)) {
 	case "tv":

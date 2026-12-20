@@ -47,6 +47,9 @@
 {"name": "Show_Name_S02_E10_1080p", "title": "Show Name", "contentType": "tv", "resolution": "1080p", "seasons": [2], "episodes": [10]}
 {"name": "Show.Name.S01E01-E03.1080p.WEB-DL.H264-GRP.mkv", "title": "Show Name", "contentType": "tv", "resolution": "1080p", "container": "mkv", "source": "web-dl", "codec": "h264", "group": "GRP", "seasons": [1], "episodes": [1, 2, 3]}
 {"name": "Movie.2019.1920x800.1080p.BluRay.x264-GRP", "title": "Movie", "contentType": "movie", "year": 2019, "resolution": "1080p", "source": "bluray", "codec": "x264", "group": "GRP"}
+{"name": "Retail.Therapy.2019.1080p.WEB.x264-GRP", "title": "Retail Therapy", "contentType": "movie", "year": 2019, "resolution": "1080p", "source": "web", "codec": "x264", "group": "GRP"}
+{"name": "Retail.Therapy.1080p.mkv", "title": "Retail Therapy", "contentType": "movie", "resolution": "1080p", "container": "mkv"}
+{"name": "Movie.RETAIL.DVDRip.XviD-GRP", "title": "Movie", "contentType": "movie", "retail": true, "source": "dvdrip", "codec": "xvid", "group": "GRP"}
 {"name": "Keep.12.Going.1080p.mkv", "title": "Keep 12 Going", "contentType": "movie", "resolution": "1080p", "container": "mkv"}
 {"name": "Some.Movie.360p.x264-GRP", "title": "Some Movie", "contentType": "movie", "codec": "x264", "group": "GRP"}
 {"name": "Movie.2019.5555.1080p", "title": "Movie", "contentType": "movie", "year": 2019, "resolution": "1080p"}

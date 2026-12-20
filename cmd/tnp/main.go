@@ -1,3 +1,4 @@
+// Command tnp parses a torrent name and prints the result as JSON.
 package main
 
 import (
@@ -26,7 +27,10 @@ func main() {
 	name := strings.Join(flag.Args(), " ")
 
 	if *debug {
-		tnp.DebugParser(name)
+		if err := tnp.DebugParser(os.Stdout, name); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
 		return
 	}
 

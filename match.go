@@ -2,6 +2,7 @@ package torrentparser
 
 import (
 	"cmp"
+	"fmt"
 	"slices"
 )
 
@@ -20,6 +21,7 @@ const (
 	FieldGroup
 	FieldHardcoded
 	FieldRemastered
+	FieldRetail
 	FieldRegion
 	FieldSource
 	FieldCodec
@@ -29,7 +31,7 @@ const (
 	FieldSeasons
 	FieldEpisodes
 	FieldUnrated
-	FieldHdr
+	FieldHDR
 	FieldColorDepth
 	FieldLanguages
 	FieldTitle
@@ -48,6 +50,7 @@ var fieldNames = [...]string{
 	FieldGroup:      "group",
 	FieldHardcoded:  "hardcoded",
 	FieldRemastered: "remastered",
+	FieldRetail:     "retail",
 	FieldRegion:     "region",
 	FieldSource:     "source",
 	FieldCodec:      "codec",
@@ -57,7 +60,7 @@ var fieldNames = [...]string{
 	FieldSeasons:    "seasons",
 	FieldEpisodes:   "episodes",
 	FieldUnrated:    "unrated",
-	FieldHdr:        "hdr",
+	FieldHDR:        "hdr",
 	FieldColorDepth: "colorDepth",
 	FieldLanguages:  "languages",
 	FieldTitle:      "title",
@@ -65,12 +68,18 @@ var fieldNames = [...]string{
 	FieldAlternativeTitle: "alternativeTitle",
 }
 
-// String returns the field's JSON name in Torrent.
-func (f FieldKind) String() string { return fieldNames[f] }
+// String returns the field's JSON name in Torrent, or FieldKind(n) when f
+// isn't one of the constants.
+func (f FieldKind) String() string {
+	if f < 0 || int(f) >= len(fieldNames) {
+		return fmt.Sprintf("FieldKind(%d)", int(f))
+	}
+	return fieldNames[f]
+}
 
 // multiValued fields accept every non-overlapping match instead of only the first.
 func (f FieldKind) multiValued() bool {
-	return f == FieldHdr || f == FieldLanguages
+	return f == FieldHDR || f == FieldLanguages
 }
 
 // Match is a part of the name that set a field of the Torrent.
@@ -81,7 +90,7 @@ type Match struct {
 	// Value is the parsed value: Source, Codec or Audio for those fields, an
 	// int for FieldYear, []int for FieldSeasons and FieldEpisodes, true for
 	// the flags and a string for the rest. A FieldResolution that fails
-	// Resolution.Verify, like 800p, is left out of the Torrent.
+	// Resolution.Valid, like 800p, is left out of the Torrent.
 	Value any
 }
 
@@ -89,7 +98,7 @@ type Match struct {
 func toMatches(candidates []candidate) []Match {
 	matches := make([]Match, len(candidates))
 	for i, c := range candidates {
-		matches[i] = Match{Field: c.field, Start: c.spans[0].Start, End: c.spans[len(c.spans)-1].End, Value: c.value}
+		matches[i] = Match{Field: c.field, Start: c.spans[0].start, End: c.spans[len(c.spans)-1].end, Value: c.value}
 	}
 	slices.SortFunc(matches, func(a, b Match) int {
 		return cmp.Or(cmp.Compare(a.Start, b.Start), cmp.Compare(a.Field, b.Field))

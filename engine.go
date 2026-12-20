@@ -13,9 +13,10 @@ import (
 //  2. resolve: overlapping candidates are settled in one place, by priority.
 //  3. build: the Torrent is filled from the candidates that survived.
 
-type span struct{ Start, End int }
+// span is the part name[start:end] of a name.
+type span struct{ start, end int }
 
-func (s span) overlaps(o span) bool { return s.Start < o.End && o.Start < s.End }
+func (s span) overlaps(o span) bool { return s.start < o.end && o.start < s.end }
 
 // candidate is one possible match reported by a rule.
 type candidate struct {
@@ -28,10 +29,8 @@ type candidate struct {
 
 func (c candidate) overlaps(o candidate) bool {
 	for _, a := range c.spans {
-		for _, b := range o.spans {
-			if a.overlaps(b) {
-				return true
-			}
+		if slices.ContainsFunc(o.spans, a.overlaps) {
+			return true
 		}
 	}
 	return false
@@ -58,6 +57,7 @@ var rules = slices.Concat(
 	groupRules,
 	hardcodedRules,
 	remasteredRules,
+	retailRules,
 	regionRules,
 	sourceRules,
 	codecRules,
@@ -143,7 +143,7 @@ func regexMatches(name string, rx *regexp.Regexp) []candidate {
 			continue
 		}
 		last := c.spans[len(c.spans)-1]
-		c.value = name[last.Start:last.End]
+		c.value = name[last.start:last.end]
 		candidates = append(candidates, c)
 	}
 	return candidates

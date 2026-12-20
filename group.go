@@ -33,7 +33,7 @@ func unlessEpisodes(r rule) rule {
 	r.collect = func(in input) []candidate {
 		return slices.DeleteFunc(collect(in), func(c candidate) bool {
 			// Looking for episodes is slow, and most groups don't end in a digit
-			last := in.name[c.spans[0].End-1]
+			last := in.name[c.spans[0].end-1]
 			return last >= '0' && last <= '9' && inMultipleEpisodes(in, c.spans[0])
 		})
 	}
@@ -44,14 +44,10 @@ func unlessEpisodes(r rule) rule {
 // Groups at the start are written like blow-action.point, all lower case, so
 // a capital after the hyphen means a hyphenated title like Spider-Man.
 func unlessTitleContinues(name string, candidates []candidate) []candidate {
-	kept := candidates[:0]
-	for _, c := range candidates {
-		next, _ := utf8.DecodeRuneInString(name[c.match.End:])
-		if !unicode.IsUpper(next) {
-			kept = append(kept, c)
-		}
-	}
-	return kept
+	return slices.DeleteFunc(candidates, func(c candidate) bool {
+		next, _ := utf8.DecodeRuneInString(name[c.match.end:])
+		return unicode.IsUpper(next)
+	})
 }
 
 // unlessEndsWithTag disables r for names ending in a tag like -DL or -Rip,
