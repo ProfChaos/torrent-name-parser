@@ -13,5 +13,5 @@ var colorDepths = newLookup(func() map[string]any {
 
 var colorDepthRules = []rule{
 	lookupRule(FieldColorDepth, colorDepths),
-	constRule(FieldColorDepth, colorDepthHi10, "10-bit"),
+	needs(constRule(FieldColorDepth, colorDepthHi10, "10-bit"), "x264hi10"),
 }

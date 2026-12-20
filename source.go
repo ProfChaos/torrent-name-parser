@@ -43,11 +43,11 @@ var (
 	remuxTag      = regexp.MustCompile(`(?i)(?:^|[\W_]|BD|DVD|UHD)(Remux)(?:[\W_]|$)`)
 )
 
-var remuxRules = []rule{constRule(FieldRemux, remuxTag, true)}
+var remuxRules = []rule{needs(constRule(FieldRemux, remuxTag, true), "remux")}
 
 var sourceRules = []rule{
 	lookupRule(FieldSource, sources),
-	constRule(FieldSource, sourceBDRemux, SourceBluRay),
+	needs(constRule(FieldSource, sourceBDRemux, SourceBluRay), "bdremux"),
 	lookupRule(FieldSource, telesync),
-	constRule(FieldSource, sourceDvd, SourceDVD),
+	needs(constRule(FieldSource, sourceDvd, SourceDVD), "dvd"),
 }

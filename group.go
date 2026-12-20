@@ -19,8 +19,8 @@ var (
 )
 
 var groupRules = []rule{
-	stringRule(FieldGroup, groupDZon3, nil),
-	nameRule(FieldGroup, groupsEndingInHD),
+	needs(stringRule(FieldGroup, groupDZon3, nil), "d-z0n3"),
+	needs(nameRule(FieldGroup, groupsEndingInHD), "-hd"),
 	unlessEpisodes(unlessEndsWithTag(nameRule(FieldGroup, func(name string) []candidate {
 		return withoutClosingBracket(regexMatches(name, groupEnd))
 	}))),

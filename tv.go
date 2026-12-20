@@ -43,49 +43,34 @@ var (
 
 	number         = regexp.MustCompile(`[0-9]+`)
 	rangeSeparator = regexp.MustCompile(`(?i)[-~:]|to|thru`)
-
-	seasonWords = []string{"season", "saison", "temporada", "сезон", "series", "seizoen"}
 )
 
 // Ranges and lists are tried before single seasons.
 var seasonRules = []rule{
-	needsSeasonWord(nameRule(FieldSeasons, multipleSeasons(seasonsWord))),
+	needs(nameRule(FieldSeasons, multipleSeasons(seasonsWord)), "season", "temporada", "сезон"),
 	nameRule(FieldSeasons, multipleSeasons(seasonsS)),
-	needsSeasonWord(nameRule(FieldSeasons, multipleSeasons(seasonsJoined))),
-	needsSeasonWord(nameRule(FieldSeasons, multipleSeasons(seasonsSeries))),
+	needs(nameRule(FieldSeasons, multipleSeasons(seasonsJoined)), "season"),
+	needs(nameRule(FieldSeasons, multipleSeasons(seasonsSeries)), "series", "seizoen"),
 	nameRule(FieldSeasons, seasonNumbers(seasonGeneral)),
-	needsSeasonWord(nameRule(FieldSeasons, seasonNumbers(seasonSaison))),
-	needsSeasonWord(nameRule(FieldSeasons, seasonNumbers(seasonSeries))),
+	needs(nameRule(FieldSeasons, seasonNumbers(seasonSaison)), "season", "saison"),
+	needs(nameRule(FieldSeasons, seasonNumbers(seasonSeries)), "series", "seizoen"),
 	nameRule(FieldSeasons, seasonNumbers(seasonX)),
 }
 
 var episodeRules = []rule{
 	nameRule(FieldEpisodes, episodeNumbers(episodeGeneral, nextE, nextNumber)),
-	nameRule(FieldEpisodes, episodeNumbers(episodePlural, nextPlural)),
-	nameRule(FieldEpisodes, episodeNumbers(episodeEpisode, nextE, nextNumber)),
-	nameRule(FieldEpisodes, episodeNumbers(episodeSeason, nextNumber)),
-	nameRule(FieldEpisodes, episodeNumbers(episodeAnime, nextAnime)),
+	needs(nameRule(FieldEpisodes, episodeNumbers(episodePlural, nextPlural)), "eps", "episodes", "épisodes"),
+	needs(nameRule(FieldEpisodes, episodeNumbers(episodeEpisode, nextE, nextNumber)), "ep", "ép"),
+	needs(nameRule(FieldEpisodes, episodeNumbers(episodeSeason, nextNumber)), "(season"),
+	needs(nameRule(FieldEpisodes, episodeNumbers(episodeAnime, nextAnime)), "- "),
 	nameRule(FieldEpisodes, episodeNumbers(episodeX, nextX, nextNumber)),
-	nameRule(FieldEpisodes, episodeNumbers(episodeE, nextE, nextNumber)),
-	nameRule(FieldEpisodes, func(name string) []candidate {
+	needs(nameRule(FieldEpisodes, episodeNumbers(episodeE, nextE, nextNumber)), "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"),
+	needs(nameRule(FieldEpisodes, func(name string) []candidate {
 		// Numbers that don't go up aren't a range
 		return slices.DeleteFunc(episodeNumbers(episodeRange, nextNumber)(name), func(c candidate) bool {
 			return len(c.value.([]int)) < 2
 		})
-	}),
-}
-
-// needsSeasonWord skips r for names without a season word. Most names have
-// none, and the regexes that require one are slow.
-func needsSeasonWord(r rule) rule {
-	collect := r.collect
-	r.collect = func(in input) []candidate {
-		if !slices.ContainsFunc(seasonWords, func(word string) bool { return strings.Contains(in.lower, word) }) {
-			return nil
-		}
-		return collect(in)
-	}
-	return r
+	}), "(", "["),
 }
 
 // multipleSeasons reports matches of rx, which has one group that runs from

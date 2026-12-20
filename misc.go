@@ -25,6 +25,6 @@ var (
 	convertRules    = []rule{flagRule(FieldConvert, "convert")}
 	retailRules     = []rule{flagRule(FieldRetail, "retail")}
 	hdrRules        = []rule{lookupRule(FieldHDR, hdrTypes)}
-	regionRules     = []rule{stringRule(FieldRegion, regionGeneral, nil)}
+	regionRules     = []rule{needs(stringRule(FieldRegion, regionGeneral, nil), "dvdr")}
 	containerRules  = []rule{stringRule(FieldContainer, containerGeneral, strings.ToLower)}
 )

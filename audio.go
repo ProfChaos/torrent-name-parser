@@ -37,12 +37,12 @@ var (
 var audioRules = []rule{
 	lookupRule(FieldAudio, audioTags),
 	lookupRule(FieldAudio, audioAc3),
-	constRule(FieldAudio, audioFlac, AudioFLAC),
-	constRule(FieldAudio, audioTrueHD, AudioTrueHD),
-	constRule(FieldAudio, audioDtsHD, AudioDTSHD),
-	constRule(FieldAudio, audioDts, AudioDTS),
-	constRule(FieldAudio, audioDDPA, AudioDDPlus),
-	nameRule(FieldAudio, func(name string) []candidate {
+	needs(constRule(FieldAudio, audioFlac, AudioFLAC), "flac"),
+	needs(constRule(FieldAudio, audioTrueHD, AudioTrueHD), "truehd"),
+	needs(constRule(FieldAudio, audioDtsHD, AudioDTSHD), "dtshd", "dts-hd"),
+	needs(constRule(FieldAudio, audioDts, AudioDTS), "dts"),
+	needs(constRule(FieldAudio, audioDDPA, AudioDDPlus), "ddpa"),
+	needs(nameRule(FieldAudio, func(name string) []candidate {
 		candidates := beforeChannels(name, regexMatches(name, audioDolbyDigital))
 		for i := range candidates {
 			switch strings.ToUpper(candidates[i].value.(string)) {
@@ -55,14 +55,14 @@ var audioRules = []rule{
 			}
 		}
 		return candidates
-	}),
-	nameRule(FieldAudio, func(name string) []candidate {
+	}), "dd"),
+	needs(nameRule(FieldAudio, func(name string) []candidate {
 		candidates := beforeChannels(name, regexMatches(name, audioAac))
 		for i := range candidates {
 			candidates[i].value = AudioAAC
 		}
 		return candidates
-	}),
+	}), "aac"),
 }
 
 // beforeChannels keeps the candidates that end a word or are followed by a
@@ -76,12 +76,12 @@ func beforeChannels(name string, candidates []candidate) []candidate {
 
 var channelRules = []rule{
 	{field: FieldChannels, collect: channels},
-	stringRule(FieldChannels, channelsJoined, func(s string) string { return s[:1] + "." + s[1:] }),
+	needs(stringRule(FieldChannels, channelsJoined, func(s string) string { return s[:1] + "." + s[1:] }), "51", "71"),
 }
 
 var atmosRules = []rule{
 	flagRule(FieldAtmos, "atmos"),
-	constRule(FieldAtmos, atmosDDPA, true),
+	needs(constRule(FieldAtmos, atmosDDPA, true), "ddpa"),
 }
 
 // channelCodecs are the audio words a channel layout can follow, so 5.1 in

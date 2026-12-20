@@ -26,5 +26,5 @@ var (
 
 var codecRules = []rule{
 	lookupRule(FieldCodec, codecs),
-	constRule(FieldCodec, codecHi10, CodecX264),
+	needs(constRule(FieldCodec, codecHi10, CodecX264), "x264hi10"),
 }

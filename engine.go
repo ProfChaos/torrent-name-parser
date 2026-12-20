@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"regexp"
 	"slices"
+	"strings"
 )
 
 // Parsing runs in three phases:
@@ -165,6 +166,19 @@ func constRule(f FieldKind, rx *regexp.Regexp, value any) rule {
 		}
 		return candidates
 	}}
+}
+
+// needs skips r for names that contain none of words, which are in lower case.
+// Searching for a word is much faster than running a regex that requires it.
+func needs(r rule, words ...string) rule {
+	collect := r.collect
+	r.collect = func(in input) []candidate {
+		if !slices.ContainsFunc(words, func(word string) bool { return strings.Contains(in.lower, word) }) {
+			return nil
+		}
+		return collect(in)
+	}
+	return r
 }
 
 // flagRule reports the tags in words as a true value for f.
