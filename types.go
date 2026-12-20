@@ -69,8 +69,6 @@ const (
 	SourceHDRip    Source = "hdrip"
 	SourceTVRip    Source = "tvrip"
 	SourceHDTVRip  Source = "hdtvrip"
-	SourceRemux    Source = "remux"
-	SourceBDRemux  Source = "bdremux"
 	SourceBDMux    Source = "bdmux"
 	SourceBRMux    Source = "brmux"
 	SourceDLMux    Source = "dlmux"

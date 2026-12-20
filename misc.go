@@ -19,8 +19,8 @@ var (
 	unratedRules    = []rule{flagRule(FieldUnrated, "unrated", "uncensored")}
 	remasteredRules = []rule{flagRule(FieldRemastered, "remaster", "remastered")}
 	hardcodedRules  = []rule{flagRule(FieldHardcoded, "hc", "hardcoded")}
-	repackRules     = []rule{flagRule(FieldRepack, "repack", "rerip")}
-	extendedRules   = []rule{flagRule(FieldExtended, "extended")}
+	repackRules     = []rule{flagRule(FieldRepack, "repack", "repack2", "repack3", "rerip")}
+	extendedRules   = []rule{flagRule(FieldExtended, "extended", "ext cut")}
 	properRules     = []rule{flagRule(FieldProper, "proper")}
 	convertRules    = []rule{flagRule(FieldConvert, "convert")}
 	retailRules     = []rule{flagRule(FieldRetail, "retail")}

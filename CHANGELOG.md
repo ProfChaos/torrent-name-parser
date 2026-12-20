@@ -32,6 +32,9 @@ layer for v0.5.
 - `audio` holds only the codec, in lower case. The channel layout and Atmos moved
   to `channels` and `atmos`, so `DDP5.1 Atmos` is now `dd+`, `5.1` and `true`.
 - `source` is always `bluray`, never `blu-ray`.
+- `remux` is a field of its own instead of a `source`. `BluRay.Remux` and
+  `BDRemux` are now `bluray` and `true`. `source` is empty for a name that only
+  says `Remux`.
 - `container` is always in lower case.
 - `hdrTypes` no longer contains `hdr` when the name has it in lower case. `hdr` is
   still `true` for it.
@@ -51,7 +54,10 @@ Parse the names again, or convert the stored JSON first: `0` is `"tv"`, `1` is
 - Episode ranges and lists, such as `S01E01-E03` and `S01E01E02`, and episode
   numbers of four digits.
 - Mixes of season lists and ranges, such as `S01, S03-S05`.
+- Seasons written as `Series 2` or `Seizoen 4`, episodes without a season such as
+  `E01`, and episode ranges in brackets such as `(01-12)`.
 - `retail` is detected.
+- `BD` and `AHDTV` are read as sources, and `DDPA` as `dd+` with Atmos.
 - More codecs, containers, HDR types, color depths and languages.
 - Tags separated by underscores, as in `720p_hdtv_x264`.
 
@@ -59,7 +65,12 @@ Parse the names again, or convert the stored JSON first: `0` is `"tv"`, `1` is
 
 - An unsupported resolution such as `1920x800` no longer hides a supported one.
 - `ep` inside a word, as in `Keep.12.Going`, is no longer an episode.
-- Only 19xx and 20xx count as years.
+- Only 1900 to 2039 count as years, so `Blade.Runner.2099` keeps its number. A
+  number right after the codec is the group, as in `x264-1920`.
+- Release info in brackets is no longer part of the title, as in
+  `Nichijou (Coalgirls BD 1080p)`.
+- The audio codec is found when it's joined to the channels, as in `FLAC2.0`.
+- Groups no longer keep a closing bracket, and `FTW-HD` is read whole.
 - Hyphenated titles such as `Spider-Man` are no longer read as a group.
 - Language words stay in the title, as in `The.French.Dispatch`.
 - A title that starts with a word such as `Proper` or `Extended` is no longer

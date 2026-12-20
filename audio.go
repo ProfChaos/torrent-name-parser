@@ -10,7 +10,7 @@ import (
 
 var (
 	audioTags = newLookup(map[string]any{
-		"md": AudioMD, "mp3": AudioMP3, "flac": AudioFLAC, "dts": AudioDTS, "dts hd": AudioDTSHD,
+		"md": AudioMD, "mp3": AudioMP3, "flac": AudioFLAC, "dts": AudioDTS, "dts hd": AudioDTSHD, "dtshd": AudioDTSHD,
 		"truehd": AudioTrueHD, "dual audio": AudioDualAudio,
 	})
 	audioAc3 = newLookup(words(AudioAC3, "ac3", "ac 3"))
@@ -19,11 +19,29 @@ var (
 	// in DDP5.1, so it can't be a word of its own
 	audioDolbyDigital = regexp.MustCompile(`(?i)\b(?:DD\+|DDP|DD-EX|DD)`)
 	audioAac          = regexp.MustCompile(`(?i)\bAAC`)
+
+	// These are usually words of their own, but not in FLAC2.0 or TrueHD7.1
+	audioFlac   = regexp.MustCompile(`(?i)\b(FLAC)[0-9]`)
+	audioTrueHD = regexp.MustCompile(`(?i)\b(TrueHD)[0-9]`)
+	audioDtsHD  = regexp.MustCompile(`(?i)\b(DTS-?HD)[0-9]`)
+	audioDts    = regexp.MustCompile(`(?i)\b(DTS)[0-9]`)
+
+	// DDPA is Dolby Digital Plus with Atmos, so each rule claims its own part
+	audioDDPA = regexp.MustCompile(`(?i)\b(DDP)A(?:\PL|$)`)
+	atmosDDPA = regexp.MustCompile(`(?i)\bDDP(A)(?:\PL|$)`)
+
+	// A layout without its separator, as in DD51
+	channelsJoined = regexp.MustCompile(`(?i)\b(?:DDPA?|DD|AAC|DTS|FLAC)(51|71)\b`)
 )
 
 var audioRules = []rule{
 	lookupRule(FieldAudio, audioTags),
 	lookupRule(FieldAudio, audioAc3),
+	constRule(FieldAudio, audioFlac, AudioFLAC),
+	constRule(FieldAudio, audioTrueHD, AudioTrueHD),
+	constRule(FieldAudio, audioDtsHD, AudioDTSHD),
+	constRule(FieldAudio, audioDts, AudioDTS),
+	constRule(FieldAudio, audioDDPA, AudioDDPlus),
 	nameRule(FieldAudio, func(name string) []candidate {
 		candidates := beforeChannels(name, regexMatches(name, audioDolbyDigital))
 		for i := range candidates {
@@ -56,14 +74,20 @@ func beforeChannels(name string, candidates []candidate) []candidate {
 	})
 }
 
-var channelRules = []rule{{field: FieldChannels, collect: channels}}
+var channelRules = []rule{
+	{field: FieldChannels, collect: channels},
+	stringRule(FieldChannels, channelsJoined, func(s string) string { return s[:1] + "." + s[1:] }),
+}
 
-var atmosRules = []rule{flagRule(FieldAtmos, "atmos")}
+var atmosRules = []rule{
+	flagRule(FieldAtmos, "atmos"),
+	constRule(FieldAtmos, atmosDDPA, true),
+}
 
 // channelCodecs are the audio words a channel layout can follow, so 5.1 in
 // DDP5.1 or DTS-HD.MA.5.1 is a layout but 1.1 in Movie.Part.1.1 isn't.
 var channelCodecs = words(true,
-	"aac", "ac3", "eac3", "dd", "ddp", "dts", "hd", "ma", "truehd", "atmos",
+	"aac", "ac3", "eac3", "dd", "ddp", "ddpa", "ex", "dts", "dtshd", "hd", "ma", "truehd", "atmos",
 	"flac", "opus", "pcm", "lpcm", "mp3",
 )
 

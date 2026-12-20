@@ -9,9 +9,9 @@ var (
 		m := map[string]any{
 			"cam": SourceCam, "hdcam": SourceHDCam, "hd cam": SourceHDCam,
 			"dvdscr": SourceDVDScr, "vhsscr": SourceVHSScr, "tc": SourceTelecine, "r5": SourceR5, "hdtv": SourceHDTV,
-			"bluray": SourceBluRay, "blu ray": SourceBluRay,
+			"ahdtv":  SourceHDTV,
+			"bluray": SourceBluRay, "blu ray": SourceBluRay, "bd": SourceBluRay,
 			"web": SourceWEB, "webdl": SourceWEBDL, "web dl": SourceWEBDL,
-			"remux": SourceRemux, "bdremux": SourceBDRemux,
 			"bdmux": SourceBDMux, "brmux": SourceBRMux, "dlmux": SourceDLMux, "webmux": SourceWEBMux,
 			"hd tvrip": SourceHDTVRip, "hd tv rip": SourceHDTVRip,
 		}
@@ -37,10 +37,17 @@ var (
 
 	// DVD isn't required to be a word of its own, as in DVDR or HDDVD
 	sourceDvd = regexp.MustCompile(`(?i)(DVD)(?:R[0-9])?`)
+
+	// BDRemux sets two fields, so each rule claims its own part of the word
+	sourceBDRemux = regexp.MustCompile(`(?i)(?:^|[\W_])(BD)Remux(?:[\W_]|$)`)
+	remuxTag      = regexp.MustCompile(`(?i)(?:^|[\W_]|BD|DVD|UHD)(Remux)(?:[\W_]|$)`)
 )
+
+var remuxRules = []rule{constRule(FieldRemux, remuxTag, true)}
 
 var sourceRules = []rule{
 	lookupRule(FieldSource, sources),
+	constRule(FieldSource, sourceBDRemux, SourceBluRay),
 	lookupRule(FieldSource, telesync),
 	constRule(FieldSource, sourceDvd, SourceDVD),
 }

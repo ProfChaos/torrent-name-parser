@@ -65,7 +65,7 @@ func TestContentTypeRejectsUnknownValues(t *testing.T) {
 func TestTorrentScanAndValue(t *testing.T) {
 	var torrent Torrent
 
-	jsonStr := `{"title":"Pirates of the Caribbean Dead Mans Chest","alternativeTitle":"","contentType":"tv","year":0,"resolution":"4k","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"region":"","container":"mkv","source":"web-dl","codec":"hevc","audio":"dts-hd","channels":"","atmos":false,"group":"WATCHER","seasons":null,"episodes":null,"languages":null,"hdr":true,"hdrTypes":null,"colorDepth":"","date":""}`
+	jsonStr := `{"title":"Pirates of the Caribbean Dead Mans Chest","alternativeTitle":"","contentType":"tv","year":0,"resolution":"4k","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"remux":false,"region":"","container":"mkv","source":"web-dl","codec":"hevc","audio":"dts-hd","channels":"","atmos":false,"group":"WATCHER","seasons":null,"episodes":null,"languages":null,"hdr":true,"hdrTypes":null,"colorDepth":"","date":""}`
 
 	err := torrent.Scan(jsonStr)
 	if err != nil {

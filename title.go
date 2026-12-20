@@ -73,7 +73,7 @@ func findTitle(name string, matches []candidate) []candidate {
 // than by a value.
 func isFlag(f FieldKind) bool {
 	switch f {
-	case FieldExtended, FieldUnrated, FieldProper, FieldRepack, FieldConvert, FieldHardcoded, FieldRemastered, FieldRetail:
+	case FieldExtended, FieldUnrated, FieldProper, FieldRepack, FieldConvert, FieldHardcoded, FieldRemastered, FieldRetail, FieldRemux:
 		return true
 	default:
 		return false
@@ -126,7 +126,7 @@ func hasWord(s string) bool {
 // The span is narrowed to the text cleanTitle keeps, so a title cut off by a
 // match in brackets doesn't claim the opening bracket.
 func appendTitle(matches []candidate, f FieldKind, name string, s span) []candidate {
-	raw := name[s.start:s.end]
+	raw := beforeOpenBracket(name[s.start:s.end])
 	trimmed := strings.TrimLeft(raw, titleTrimLeft)
 	s.start += len(raw) - len(trimmed)
 	trimmed = strings.TrimRight(trimmed, titleTrimRight)
@@ -137,6 +137,29 @@ func appendTitle(matches []candidate, f FieldKind, name string, s span) []candid
 		return matches
 	}
 	return append(matches, candidate{field: f, value: title, claim: s, match: s})
+}
+
+// beforeOpenBracket cuts title at a bracket that isn't closed in it. Those hold
+// release info, as in Nichijou (Coalgirls BD 1080p), where the title would
+// otherwise run until BD. Closed brackets stay, as in Movie (Part One) 1080p,
+// and so does one the title starts with.
+func beforeOpenBracket(title string) string {
+	open, depth := -1, 0
+	for i := range len(title) {
+		switch title[i] {
+		case '(', '[':
+			if depth == 0 {
+				open = i
+			}
+			depth++
+		case ')', ']':
+			depth = max(depth-1, 0)
+		}
+	}
+	if depth == 0 || !hasWord(title[:open]) {
+		return title
+	}
+	return title[:open]
 }
 
 const (

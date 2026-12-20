@@ -11,4 +11,7 @@ var colorDepths = newLookup(func() map[string]any {
 	return m
 }())
 
-var colorDepthRules = []rule{lookupRule(FieldColorDepth, colorDepths)}
+var colorDepthRules = []rule{
+	lookupRule(FieldColorDepth, colorDepths),
+	constRule(FieldColorDepth, colorDepthHi10, "10-bit"),
+}

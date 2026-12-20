@@ -1,5 +1,7 @@
 package torrentparser
 
+import "regexp"
+
 var codecs = newLookup(map[string]any{
 	"dvix": CodecDivX, "divx": CodecDivX, "xvid": CodecXviD,
 	"avc": CodecAVC, "hevc": CodecHEVC, "vvc": CodecVVC, "av1": CodecAV1, "vp8": CodecVP8, "vp9": CodecVP9,
@@ -16,4 +18,13 @@ var codecs = newLookup(map[string]any{
 	"h266": CodecH266, "h 266": CodecH266,
 })
 
-var codecRules = []rule{lookupRule(FieldCodec, codecs)}
+// X264Hi10 sets two fields, so each rule claims its own part of the word
+var (
+	codecHi10      = regexp.MustCompile(`(?i)\b(x264)Hi10P?\b`)
+	colorDepthHi10 = regexp.MustCompile(`(?i)\bx264(Hi10P?)\b`)
+)
+
+var codecRules = []rule{
+	lookupRule(FieldCodec, codecs),
+	constRule(FieldCodec, codecHi10, CodecX264),
+}

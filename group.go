@@ -11,6 +11,7 @@ import (
 var (
 	groupDZon3        = regexp.MustCompile(`(?i)D-Z0N3`)
 	groupEnd          = regexp.MustCompile(`(?i)- ?([^\-. ]+)(?:\.\w+)?$`)
+	groupEndHD        = regexp.MustCompile(`(?i)-((\w+)-HD)(?:\.\w+)?$`)
 	groupStart        = regexp.MustCompile(`(?i)^(\w+)-`)
 	groupBracketStart = regexp.MustCompile(`(?i)^\[([^\]]+)\]`)
 
@@ -19,11 +20,56 @@ var (
 
 var groupRules = []rule{
 	stringRule(FieldGroup, groupDZon3, nil),
-	unlessEpisodes(unlessEndsWithTag(stringRule(FieldGroup, groupEnd, nil))),
+	nameRule(FieldGroup, groupsEndingInHD),
+	unlessEpisodes(unlessEndsWithTag(nameRule(FieldGroup, func(name string) []candidate {
+		return withoutClosingBracket(regexMatches(name, groupEnd))
+	}))),
 	unlessEpisodes(unlessEndsWithTag(nameRule(FieldGroup, func(name string) []candidate {
 		return unlessTitleContinues(name, regexMatches(name, groupStart))
 	}))),
 	stringRule(FieldGroup, groupBracketStart, nil),
+}
+
+// groupsEndingInHD finds groups like FTW-HD. The HD of a tag like DTS-HD or
+// x264-HD isn't part of a group.
+func groupsEndingInHD(name string) []candidate {
+	loc := groupEndHD.FindStringSubmatchIndex(name)
+	if loc == nil {
+		return nil
+	}
+	word := strings.ToLower(name[loc[4]:loc[5]])
+	for _, tags := range []map[string]any{codecs.words, sources.words, audioTags.words, channelCodecs} {
+		if _, ok := tags[word]; ok {
+			return nil
+		}
+	}
+	if groupEndTags[word] {
+		return nil
+	}
+	return []candidate{{value: name[loc[2]:loc[3]], claim: span{loc[2], loc[3]}, match: span{loc[0], loc[1]}}}
+}
+
+// withoutClosingBracket removes a closing bracket from the end of groups that
+// don't open it, as in (1080p English - HONE). It keeps the one in de[42].
+func withoutClosingBracket(candidates []candidate) []candidate {
+	kept := candidates[:0]
+	for _, c := range candidates {
+		group := trimClosingBracket(c.value.(string))
+		if group == "" {
+			continue
+		}
+		c.value = group
+		c.claim.end = c.claim.start + len(group)
+		kept = append(kept, c)
+	}
+	return kept
+}
+
+func trimClosingBracket(s string) string {
+	if strings.ContainsAny(s, "([") {
+		return s
+	}
+	return strings.TrimRight(s, ")]")
 }
 
 // unlessEpisodes drops group candidates of r that are part of an episode
@@ -65,5 +111,5 @@ func unlessEndsWithTag(r rule) rule {
 
 func endsWithTag(name string) bool {
 	loc := groupEnd.FindStringSubmatchIndex(name)
-	return loc != nil && groupEndTags[strings.ToLower(name[loc[2]:loc[3]])]
+	return loc != nil && groupEndTags[strings.ToLower(trimClosingBracket(name[loc[2]:loc[3]]))]
 }

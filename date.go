@@ -9,9 +9,13 @@ import (
 
 var (
 	dateDate = regexp.MustCompile(`(?:^|[\W_])((?:19|20)\d{2}[-. _](?:0[1-9]|1[0-2])[-. _](?:0[1-9]|[12]\d|3[01]))(?:[\W_]|$)`)
-	dateYear = regexp.MustCompile(`(?i)(?:\[|\(|\b)((?:19|20)\d{2})(?:\]|\)|\b)`)
+	// Later years are part of a title, as in Blade.Runner.2099
+	dateYear = regexp.MustCompile(`(?i)(?:\[|\(|\b)(19\d{2}|20[0-3]\d)(?:\]|\)|\b)`)
 
-	dateYearUnderscore = regexp.MustCompile(`(?:^|_)(?:\d{4}_)*((?:19|20)\d{2})(?:_|$)`)
+	dateYearUnderscore = regexp.MustCompile(`(?:^|_)(?:\d{4}_)*(19\d{2}|20[0-3]\d)(?:_|$)`)
+
+	// A number right after the codec is the group, as in x264-1920
+	dateCodecBefore = regexp.MustCompile(`(?i)(?:26[456]|xvid|divx|avc|hevc|vvc|av1)-$`)
 
 	dateSeparators = strings.NewReplacer(".", "-", " ", "-", "_", "-")
 )
@@ -23,7 +27,10 @@ var dateRules = []rule{
 var yearRules = []rule{
 	// The last year wins, so a year in the title like Blade.Runner.2049.2017 is skipped
 	nameRule(FieldYear, func(name string) []candidate {
-		return lastFirst(numbers(regexMatches(name, dateYear)))
+		years := slices.DeleteFunc(regexMatches(name, dateYear), func(c candidate) bool {
+			return dateCodecBefore.MatchString(name[max(0, c.claim.start-5):c.claim.start])
+		})
+		return lastFirst(numbers(years))
 	}),
 	// \b doesn't split on underscores, so fall back to the last year in a run like _2049_2017_
 	nameRule(FieldYear, func(name string) []candidate {

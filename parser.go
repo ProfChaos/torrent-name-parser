@@ -25,6 +25,7 @@ type Torrent struct {
 	Hardcoded        bool        `json:"hardcoded"`
 	Retail           bool        `json:"retail"`
 	Remastered       bool        `json:"remastered"`
+	Remux            bool        `json:"remux"` // copied from Source without encoding it again
 	Region           string      `json:"region"`
 	Container        string      `json:"container"`
 	Source           Source      `json:"source"`
@@ -96,6 +97,8 @@ func build(matches []Match) Torrent {
 			torrent.Remastered = true
 		case FieldRetail:
 			torrent.Retail = true
+		case FieldRemux:
+			torrent.Remux = true
 		case FieldRegion:
 			torrent.Region = m.Value.(string)
 		case FieldSource:

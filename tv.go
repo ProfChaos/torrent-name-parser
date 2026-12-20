@@ -15,8 +15,11 @@ var (
 	seasonsWord   = regexp.MustCompile(`(?i)(?:(?:\bthe\W)?\bcomplete\W)?(?:seasons?|[Сс]езони?|temporadas?)[. ]?[-:]?[. ]?[([]?((?:\d{1,2}[., /\\&-]+)+\d{1,2})\b[)\]]?`) // Season 1, 2 & 3
 	seasonsJoined = regexp.MustCompile(`(?i)(?:(?:\bthe\W)?\bcomplete\W)?\bseasons?\b[. -]?S?(\d{1,2}(?:[. -]?(?:to|thru|and|\+|:)[. -]?s?\d{1,2})+)\b`)                   // Season 1 to 3
 
-	seasonGeneral  = regexp.MustCompile(`(?i)(?:^|[\W_])S([0-9]{1,2})(?:[. _]?E[0-9]{1,2})?`)
-	seasonSaison   = regexp.MustCompile(`(?i)(?:\(?Saison|Season)[. _-]?([0-9]{1,2})`)
+	seasonGeneral = regexp.MustCompile(`(?i)(?:^|[\W_])S([0-9]{1,2})(?:[. _]?E[0-9]{1,2})?`)
+	seasonSaison  = regexp.MustCompile(`(?i)(?:\(?Saison|Season)[. _-]?([0-9]{1,2})`)
+	// The number must be a word of its own, unlike in Complete.Series.4K
+	seasonSeries   = regexp.MustCompile(`(?i)\b(?:Series|Seizoen)[. _-]?([0-9]{1,2})(?:[\W_]|$)`)
+	seasonsSeries  = regexp.MustCompile(`(?i)\b(?:Series|Seizoen(?:en)?)[. _]?((?:[0-9]{1,2} ?[,&-] ?)+[0-9]{1,2})\b`)
 	seasonX        = regexp.MustCompile(`(?i)(?:^|\D)([0-9]{1,2})x[0-9]{1,2}(?:\D|$)`)
 	episodeGeneral = regexp.MustCompile(`(?i)S[0-9]{1,2}[. _]?E([0-9]{1,4})`)
 	episodePlural  = regexp.MustCompile(`(?i)(?:\beps|[ée]pisodes)[. _-]?([0-9]{1,4})`)
@@ -24,8 +27,11 @@ var (
 	// The word can't follow a letter, as in Keep.12, but it can follow a season,
 	// as in S01Ep05. \b only knows ASCII, so é needs a check of its own.
 	episodeEpisode = regexp.MustCompile(`(?i)(?:\be|(?:[0-9]+|_)e|(?:^|[^\pL])é)p(?:isode)?[. _-]?([0-9]{1,4})`)
-	episodeAnime   = regexp.MustCompile(`(?i)- ([0-9]{1,4})(?: ?[-~] ?[0-9]{1,4})? (?:\[|\()`)
-	episodeX       = regexp.MustCompile(`(?i)(?:^|\D)[0-9]{1,2}x([0-9]{1,2})(?:\D|$)`)
+	// Numbers from 1900 are more likely a year or title, as in Blade Runner - 2049
+	episodeAnime = regexp.MustCompile(`(?i)- ([0-9]{1,3}|1[0-8][0-9]{2})(?: ?[-~] ?[0-9]{1,4})? (?:\[|\()`)
+	episodeE     = regexp.MustCompile(`(?i)(?:^|[\W_])E([0-9]{2,4})(?:[\W_]|$)`) // E01 without a season
+	episodeRange = regexp.MustCompile(`[(\[]([0-9]{2,3})[-~][0-9]{2,3}[)\]]`)    // (01-12)
+	episodeX     = regexp.MustCompile(`(?i)(?:^|\D)[0-9]{1,2}x([0-9]{1,2})(?:\D|$)`)
 
 	// What may follow an episode number to add another one. The groups are the
 	// season, if it's repeated, and the episode.
@@ -38,7 +44,7 @@ var (
 	number         = regexp.MustCompile(`[0-9]+`)
 	rangeSeparator = regexp.MustCompile(`(?i)[-~:]|to|thru`)
 
-	seasonWords = []string{"season", "saison", "temporada", "сезон"}
+	seasonWords = []string{"season", "saison", "temporada", "сезон", "series", "seizoen"}
 )
 
 // Ranges and lists are tried before single seasons.
@@ -46,8 +52,10 @@ var seasonRules = []rule{
 	needsSeasonWord(nameRule(FieldSeasons, multipleSeasons(seasonsWord))),
 	nameRule(FieldSeasons, multipleSeasons(seasonsS)),
 	needsSeasonWord(nameRule(FieldSeasons, multipleSeasons(seasonsJoined))),
+	needsSeasonWord(nameRule(FieldSeasons, multipleSeasons(seasonsSeries))),
 	nameRule(FieldSeasons, seasonNumbers(seasonGeneral)),
 	needsSeasonWord(nameRule(FieldSeasons, seasonNumbers(seasonSaison))),
+	needsSeasonWord(nameRule(FieldSeasons, seasonNumbers(seasonSeries))),
 	nameRule(FieldSeasons, seasonNumbers(seasonX)),
 }
 
@@ -58,6 +66,13 @@ var episodeRules = []rule{
 	nameRule(FieldEpisodes, episodeNumbers(episodeSeason, nextNumber)),
 	nameRule(FieldEpisodes, episodeNumbers(episodeAnime, nextAnime)),
 	nameRule(FieldEpisodes, episodeNumbers(episodeX, nextX, nextNumber)),
+	nameRule(FieldEpisodes, episodeNumbers(episodeE, nextE, nextNumber)),
+	nameRule(FieldEpisodes, func(name string) []candidate {
+		// Numbers that don't go up aren't a range
+		return slices.DeleteFunc(episodeNumbers(episodeRange, nextNumber)(name), func(c candidate) bool {
+			return len(c.value.([]int)) < 2
+		})
+	}),
 }
 
 // needsSeasonWord skips r for names without a season word. Most names have

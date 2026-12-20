@@ -51,6 +51,7 @@ var rules = slices.Concat(
 	hardcodedRules,
 	remasteredRules,
 	retailRules,
+	remuxRules,
 	regionRules,
 	sourceRules,
 	codecRules,

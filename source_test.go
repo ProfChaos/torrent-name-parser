@@ -2,6 +2,33 @@ package torrentparser
 
 import "testing"
 
+func TestRemux(t *testing.T) {
+	tests := []struct {
+		name   string
+		want   bool
+		source Source
+	}{
+		{name: "Movie.2019.1080p.BluRay.REMUX.AVC-GRP", want: true, source: SourceBluRay},
+		{name: "Movie.2019.2160p.Blu-ray.Remux.HEVC-GRP", want: true, source: SourceBluRay},
+		{name: "Movie.2019.1080p.BDRemux.DTS.x264-GRP", want: true, source: SourceBluRay},
+		{name: "Movie.2019.BD.Remux.1080p-GRP", want: true, source: SourceBluRay},
+		{name: "movie_2019_1080p_bdremux_x264-grp", want: true, source: SourceBluRay},
+		{name: "Movie.2019.DVD.REMUX-GRP", want: true, source: SourceDVD},
+		{name: "Movie.2019.DVDRemux-GRP", want: true, source: SourceDVD},
+		{name: "Movie.2019.1080p.REMUX.AVC-GRP", want: true, source: ""},
+		{name: "Movie.2019.1080p.HEVC.REMUX", want: true, source: ""},
+		{name: "Movie.2019.1080p.BluRay.x264-GRP", want: false, source: SourceBluRay},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := Parse(tt.name)
+			if p.Remux != tt.want || p.Source != tt.source {
+				t.Errorf("Remux, Source = %v, %q, want %v, %q", p.Remux, p.Source, tt.want, tt.source)
+			}
+		})
+	}
+}
+
 func TestSource(t *testing.T) {
 	tests := []struct {
 		desc string
@@ -19,14 +46,14 @@ func TestSource(t *testing.T) {
 			want: "bluray",
 		},
 		{
-			desc: "bdremux extracted",
-			name: "Pitch.Perfect.2.2015.REPACK.1080p.BDRemux.DTS.x264-VietHD.mkv",
-			want: "bdremux",
+			desc: "BD without a suffix",
+			name: "Nichijou (Coalgirls BD 1080p)",
+			want: SourceBluRay,
 		},
 		{
-			desc: "remux extracted",
-			name: "Pitch.Perfect.2.2015.REPACK.1080p.REMUX.DTS.x264-VietHD.mkv",
-			want: "remux",
+			desc: "analog HDTV",
+			name: "Gangs.Of.London.S01.1080p.AHDTV.DD2.0.x264-FaiLED",
+			want: SourceHDTV,
 		},
 		{
 			desc: "blu-ray extracted",

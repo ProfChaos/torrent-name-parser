@@ -48,7 +48,7 @@ tnp blade.runner.2049.2017.2160p.uhd.bluray.x265-terminal.mkv
 
 <!-- begin:cli -->
 ```json
-{"title":"blade runner 2049","alternativeTitle":"","contentType":"movie","year":2017,"resolution":"2160p","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"region":"","container":"mkv","source":"bluray","codec":"x265","audio":"","channels":"","atmos":false,"group":"terminal","seasons":null,"episodes":null,"languages":null,"hdr":false,"hdrTypes":null,"colorDepth":"","date":""}
+{"title":"blade runner 2049","alternativeTitle":"","contentType":"movie","year":2017,"resolution":"2160p","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"remux":false,"region":"","container":"mkv","source":"bluray","codec":"x265","audio":"","channels":"","atmos":false,"group":"terminal","seasons":null,"episodes":null,"languages":null,"hdr":false,"hdrTypes":null,"colorDepth":"","date":""}
 ```
 <!-- end:cli -->
 

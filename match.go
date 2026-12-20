@@ -22,6 +22,7 @@ const (
 	FieldHardcoded
 	FieldRemastered
 	FieldRetail
+	FieldRemux
 	FieldRegion
 	FieldSource
 	FieldCodec
@@ -51,6 +52,7 @@ var fieldNames = [...]string{
 	FieldHardcoded:  "hardcoded",
 	FieldRemastered: "remastered",
 	FieldRetail:     "retail",
+	FieldRemux:      "remux",
 	FieldRegion:     "region",
 	FieldSource:     "source",
 	FieldCodec:      "codec",
