@@ -2,30 +2,52 @@ package torrentparser
 
 import (
 	"regexp"
-	"strings"
 )
 
 var (
-	sourceGeneral  = regexp.MustCompile(`(?i)\b(?:(?:HD-?)?CAM|(?:DVD|VHS)scr|TC|HDTV|R5|Blu-?ray|WEB-?(?:DL)?|(?:BR|BD|DVD|PPV|WEB|HD|(?:HD-?)?TV)-?Rip|(?:DL|WEB|BD|BR|BDRE|RE)MUX)\b`)
-	sourceTelesync = regexp.MustCompile(`(?i)\b(?:HD-?)?T(?:ELE)?S(?:YNC)?\b`)
-	sourceDvd      = regexp.MustCompile(`(?i)(DVD)(?:R[0-9])?`)
+	sources = newLookup(func() map[string]any {
+		m := map[string]any{
+			"cam": SourceCam, "hdcam": SourceHDCam, "hd cam": SourceHDCam,
+			"dvdscr": SourceDVDScr, "vhsscr": SourceVHSScr, "tc": SourceTelecine, "r5": SourceR5, "hdtv": SourceHDTV,
+			"ahdtv":  SourceHDTV,
+			"bluray": SourceBluRay, "blu ray": SourceBluRay, "bd": SourceBluRay,
+			"web": SourceWEB, "webdl": SourceWEBDL, "web dl": SourceWEBDL,
+			"bdmux": SourceBDMux, "brmux": SourceBRMux, "dlmux": SourceDLMux, "webmux": SourceWEBMux,
+			"hd tvrip": SourceHDTVRip, "hd tv rip": SourceHDTVRip,
+		}
+		for rip, source := range map[string]Source{
+			"br": SourceBRRip, "bd": SourceBDRip, "dvd": SourceDVDRip, "ppv": SourcePPVRip,
+			"web": SourceWEBRip, "hd": SourceHDRip, "tv": SourceTVRip, "hdtv": SourceHDTVRip,
+		} {
+			m[rip+"rip"] = source
+			m[rip+" rip"] = source
+		}
+		return m
+	}())
+
+	telesync = newLookup(func() map[string]any {
+		m := map[string]any{}
+		for _, ts := range []string{"ts", "tsync", "teles", "telesync"} {
+			m[ts] = SourceTelesync
+			m["hd"+ts] = SourceTelesync
+			m["hd "+ts] = SourceTelesync
+		}
+		return m
+	}())
+
+	// DVD isn't required to be a word of its own, as in DVDR or HDDVD
+	sourceDvd = regexp.MustCompile(`(?i)(DVD)(?:R[0-9])?`)
+
+	// BDRemux sets two fields, so each rule claims its own part of the word
+	sourceBDRemux = regexp.MustCompile(`(?i)(?:^|[\W_])(BD)Remux(?:[\W_]|$)`)
+	remuxTag      = regexp.MustCompile(`(?i)(?:^|[\W_]|BD|DVD|UHD)(Remux)(?:[\W_]|$)`)
 )
 
-func init() {
-}
+var remuxRules = []rule{needs(constRule(FieldRemux, remuxTag, true), "remux")}
 
-func (p *parser) GetSource() string {
-	source := p.FindString("sourceGeneral", sourceGeneral, FindStringOptions{
-		Handler: func(str string) string {
-			return strings.ToLower(str)
-		},
-	})
-	if source != "" {
-		return source
-	}
-	source = p.FindString("sourceTelesync", sourceTelesync, FindStringOptions{Value: "telesync"})
-	if source != "" {
-		return source
-	}
-	return p.FindString("sourceDvd", sourceDvd, FindStringOptions{Value: "dvd"})
+var sourceRules = []rule{
+	lookupRule(FieldSource, sources),
+	needs(constRule(FieldSource, sourceBDRemux, SourceBluRay), "bdremux"),
+	lookupRule(FieldSource, telesync),
+	needs(constRule(FieldSource, sourceDvd, SourceDVD), "dvd"),
 }

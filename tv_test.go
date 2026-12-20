@@ -6,7 +6,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-func TestParser_GetSeason(t *testing.T) {
+func TestSingleSeason(t *testing.T) {
 	tests := []struct {
 		name string
 		want int
@@ -36,21 +36,29 @@ func TestParser_GetSeason(t *testing.T) {
 			want: 3,
 		},
 		{
+			name: "S01E05.720p.HDTV.x264-GRP",
+			want: 1,
+		},
+		{
+			name: "show_name_s02e01_720p_hdtv_x264-grp",
+			want: 2,
+		},
+		{
 			name: "FakeShow.S01.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-NOGRP",
 			want: 1,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.Season; got != tt.want {
-				t.Errorf("Parser.GetSeason() = %v, want %v", got, tt.want)
+			p := Parse(tt.name)
+			if len(p.Seasons) != 1 || p.Seasons[0] != tt.want {
+				t.Errorf("Seasons = %v, want [%v]", p.Seasons, tt.want)
 			}
 		})
 	}
 }
 
-func TestParser_GetSeasonsNoEpisodes(t *testing.T) {
+func TestSeasonsWithoutEpisodes(t *testing.T) {
 	tests := []struct {
 		name string
 		want []int
@@ -123,21 +131,32 @@ func TestParser_GetSeasonsNoEpisodes(t *testing.T) {
 			name: "The Boondocks Season 1, 2 & 3",
 			want: []int{1, 2, 3},
 		},
+		{name: "Show S01-S02-S03 1080p", want: []int{1, 2, 3}},
+		{name: "Show S01, S02, S03 1080p", want: []int{1, 2, 3}},
+		{name: "Show S01, S03 1080p", want: []int{1, 3}},
+		{name: "Show S01 & S03 1080p", want: []int{1, 3}},
+		{name: "Show S01, S03-S05 1080p", want: []int{1, 3, 4, 5}},
+		{name: "Show Season 1-2-3 1080p", want: []int{1, 2, 3}},
+		{name: "Show Seasons 1, 3-5 1080p", want: []int{1, 3, 4, 5}},
+		{name: "Show Season 1 and 3 1080p", want: []int{1, 3}},
+		{name: "Show Season 1 + 2 + 3 1080p", want: []int{1, 2, 3}},
+		{name: "Show Season 1, 2 - 1 1080p", want: []int{1, 2}},
+		{name: "Show S03-S01 1080p", want: []int{3, 1}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
+			p := Parse(tt.name)
 			if !cmp.Equal(tt.want, p.Seasons) {
 				t.Errorf("diff -want +got: %s", cmp.Diff(tt.want, p.Seasons))
 			}
-			if got := p.Episode; got != 0 {
-				t.Errorf("Parser.GetSeasonsNoEpisodes() = %v, want %v", got, 0)
+			if len(p.Episodes) != 0 {
+				t.Errorf("Episodes = %v, want none", p.Episodes)
 			}
 		})
 	}
 }
 
-func TestParser_GetEpisode(t *testing.T) {
+func TestSingleEpisode(t *testing.T) {
 	tests := []struct {
 		name string
 		want int
@@ -145,6 +164,14 @@ func TestParser_GetEpisode(t *testing.T) {
 		{
 			name: "The Simpsons S28E21 720p HDTV x264-AVS",
 			want: 21,
+		},
+		{
+			name: "One.Piece.S01E100.1080p.WEB.x264-GRP",
+			want: 100,
+		},
+		{
+			name: "Show.S01E05.720p.HDTV.x264-GRP",
+			want: 5,
 		},
 
 		{
@@ -178,9 +205,87 @@ func TestParser_GetEpisode(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.Episode; got != tt.want {
-				t.Errorf("Parser.GetEpisode() = %v, want %v", got, tt.want)
+			p := Parse(tt.name)
+			if len(p.Episodes) != 1 || p.Episodes[0] != tt.want {
+				t.Errorf("Episodes = %v, want [%v]", p.Episodes, tt.want)
+			}
+		})
+	}
+}
+
+func TestMultipleEpisodes(t *testing.T) {
+	tests := []struct {
+		name  string
+		want  []int
+		group string
+	}{
+		{name: "Show.S01E01E02.720p.HDTV.x264-GRP", want: []int{1, 2}, group: "GRP"},
+		{name: "Show.S01E01E02E03.720p.HDTV.x264-GRP", want: []int{1, 2, 3}, group: "GRP"},
+		{name: "Show.S01E01E03.720p.HDTV.x264-GRP", want: []int{1, 3}, group: "GRP"},
+		{name: "Show.S01E01-E03.720p.HDTV.x264-GRP", want: []int{1, 2, 3}, group: "GRP"},
+		{name: "Show.S01E01-E02-E03.720p.HDTV.x264-GRP", want: []int{1, 2, 3}, group: "GRP"},
+		{name: "Show.S01E01-03.720p.HDTV.x264-GRP", want: []int{1, 2, 3}, group: "GRP"},
+		{name: "show_s01e01-03_720p_hdtv_x264-grp", want: []int{1, 2, 3}, group: "grp"},
+		{name: "Show.S01E01.E02.720p.HDTV.x264-GRP", want: []int{1, 2}, group: "GRP"},
+		{name: "Show S01E01 & E02 720p", want: []int{1, 2}},
+		{name: "Show S01E01 - E03 720p", want: []int{1, 2, 3}},
+		{name: "Show.S01E01-S01E03.720p.HDTV.x264-GRP", want: []int{1, 2, 3}, group: "GRP"},
+		{name: "Show.S01E09E10.720p", want: []int{9, 10}},
+		{name: "Show.S01E99-E101.720p", want: []int{99, 100, 101}},
+		{name: "Show.1x01-02.HDTV.x264-GRP", want: []int{1, 2}, group: "GRP"},
+		{name: "Show.1x01-1x03.HDTV.x264-GRP", want: []int{1, 2, 3}, group: "GRP"},
+		{name: "Show.1x01x02.HDTV.x264-GRP", want: []int{1, 2}, group: "GRP"},
+		{name: "Show.Ep01-Ep03.720p", want: []int{1, 2, 3}},
+		{name: " Orange Is The New Black Season 5 Episodes 1-10 INCOMPLETE (LEAKED)", want: []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}},
+		{name: "Show Season 2 Episodes 1 to 3 720p", want: []int{1, 2, 3}},
+		{name: "Show Season 2 Episodes 4, 5 & 7 720p", want: []int{4, 5, 7}},
+		{name: "[Group] Show - 01-03 [720p].mkv", want: []int{1, 2, 3}, group: "Group"},
+		{name: "[Group] Show - 01 ~ 03 (720p).mkv", want: []int{1, 2, 3}, group: "Group"},
+		{name: "[Group] Show (Season 3) 01-03 (720p).mkv", want: []int{1, 2, 3}, group: "Group"},
+
+		// The end of a range isn't a group
+		{name: "Show.S01E01-E02.mkv", want: []int{1, 2}},
+		{name: "Show.S01E01-02", want: []int{1, 2}},
+		{name: "show.1x01-1x02.mkv", want: []int{1, 2}},
+		{name: "s01e01-e02.720p.web.mkv", want: []int{1, 2}},
+
+		// Numbers that aren't episodes
+		{name: "Show.S01E05-720p.HDTV.x264-GRP", want: []int{5}, group: "GRP"},
+		{name: "Show.S01E05-1080p.x264-GRP", want: []int{5}, group: "GRP"},
+		{name: "Show.S01E05-10bit.x264-GRP", want: []int{5}, group: "GRP"},
+		{name: "Show.S01E05.10.Things.720p", want: []int{5}},
+		{name: "Show S01E05 - 10 Things 720p", want: []int{5}},
+		{name: "Show.1x05.x264-GRP", want: []int{5}, group: "GRP"},
+		{name: "Show.S01E05-E03.720p.x264-GRP", want: []int{5}, group: "GRP"},
+		{name: "Show.S01E05-S02E10.720p.x264-GRP", want: []int{5}, group: "GRP"},
+		{name: "Show.S01E05-GRP2", want: []int{5}, group: "GRP2"},
+		{name: "Show.S01E05-2019.720p", want: []int{5}},
+		{name: "Keep.12.Going.1080p.mkv", want: nil},
+		{name: "Step.2.Something.1080p.mkv", want: nil},
+		{name: "Blade Runner - 2049 (1080p)", want: nil},
+
+		// The word episode after a season, an underscore or in French
+		{name: "Show.S01Ep05.720p", want: []int{5}},
+		{name: "Show.S01Ep05-S01Ep07.720p", want: []int{5, 6, 7}},
+		{name: "show_ep05_720p", want: []int{5}},
+		{name: "Show épisode 5 720p", want: []int{5}},
+
+		// Four digits
+		{name: "Show.S01E1015.1080p.mkv", want: []int{1015}},
+		{name: "Show.S01E1015-E1017.1080p.mkv", want: []int{1015, 1016, 1017}},
+		{name: "Show.S01E1015-1016.1080p.mkv", want: []int{1015, 1016}},
+		{name: "Show.S01E999-E1001.1080p.mkv", want: []int{999, 1000, 1001}},
+		{name: "Show.Episode.1015.1080p.mkv", want: []int{1015}},
+		{name: "[Group] One Piece - 1015 (1080p) [ABCD].mkv", want: []int{1015}, group: "Group"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := Parse(tt.name)
+			if diff := cmp.Diff(tt.want, p.Episodes); diff != "" {
+				t.Errorf("Episodes diff -want +got: %s", diff)
+			}
+			if p.Group != tt.group {
+				t.Errorf("Group = %q, want %q", p.Group, tt.group)
 			}
 		})
 	}

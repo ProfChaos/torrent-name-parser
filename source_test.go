@@ -2,11 +2,38 @@ package torrentparser
 
 import "testing"
 
-func TestParser_GetSource(t *testing.T) {
+func TestRemux(t *testing.T) {
+	tests := []struct {
+		name   string
+		want   bool
+		source Source
+	}{
+		{name: "Movie.2019.1080p.BluRay.REMUX.AVC-GRP", want: true, source: SourceBluRay},
+		{name: "Movie.2019.2160p.Blu-ray.Remux.HEVC-GRP", want: true, source: SourceBluRay},
+		{name: "Movie.2019.1080p.BDRemux.DTS.x264-GRP", want: true, source: SourceBluRay},
+		{name: "Movie.2019.BD.Remux.1080p-GRP", want: true, source: SourceBluRay},
+		{name: "movie_2019_1080p_bdremux_x264-grp", want: true, source: SourceBluRay},
+		{name: "Movie.2019.DVD.REMUX-GRP", want: true, source: SourceDVD},
+		{name: "Movie.2019.DVDRemux-GRP", want: true, source: SourceDVD},
+		{name: "Movie.2019.1080p.REMUX.AVC-GRP", want: true, source: ""},
+		{name: "Movie.2019.1080p.HEVC.REMUX", want: true, source: ""},
+		{name: "Movie.2019.1080p.BluRay.x264-GRP", want: false, source: SourceBluRay},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := Parse(tt.name)
+			if p.Remux != tt.want || p.Source != tt.source {
+				t.Errorf("Remux, Source = %v, %q, want %v, %q", p.Remux, p.Source, tt.want, tt.source)
+			}
+		})
+	}
+}
+
+func TestSource(t *testing.T) {
 	tests := []struct {
 		desc string
 		name string
-		want string
+		want Source
 	}{
 		{
 			desc: "Not tc from the word watchmen",
@@ -19,19 +46,19 @@ func TestParser_GetSource(t *testing.T) {
 			want: "bluray",
 		},
 		{
-			desc: "bdremux extracted",
-			name: "Pitch.Perfect.2.2015.REPACK.1080p.BDRemux.DTS.x264-VietHD.mkv",
-			want: "bdremux",
+			desc: "BD without a suffix",
+			name: "Nichijou (Coalgirls BD 1080p)",
+			want: SourceBluRay,
 		},
 		{
-			desc: "remux extracted",
-			name: "Pitch.Perfect.2.2015.REPACK.1080p.REMUX.DTS.x264-VietHD.mkv",
-			want: "remux",
+			desc: "analog HDTV",
+			name: "Gangs.Of.London.S01.1080p.AHDTV.DD2.0.x264-FaiLED",
+			want: SourceHDTV,
 		},
 		{
 			desc: "blu-ray extracted",
 			name: "Pitch.Perfect.2.2015.REPACK.1080p.Blu-Ray.DTS.x264-VietHD.mkv",
-			want: "blu-ray",
+			want: SourceBluRay,
 		},
 		{
 			desc: "extract web",
@@ -43,12 +70,21 @@ func TestParser_GetSource(t *testing.T) {
 			name: "Black.Adam.2022.1080p.TELESYNC.x264-iDiOTS.mkv",
 			want: "telesync",
 		},
+		{
+			desc: "underscores separate tags",
+			name: "show_name_s01e01_720p_hdtv_x264-grp",
+			want: "hdtv",
+		},
+		{
+			desc: "underscores separate tags",
+			name: "movie_2019_1080p_bluray_x264-grp",
+			want: "bluray",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.Source; got != tt.want {
-				t.Errorf("Parser.GetSource() = %v, want %v", got, tt.want)
+			if got := Parse(tt.name).Source; got != tt.want {
+				t.Errorf("Source = %q, want %q", got, tt.want)
 			}
 		})
 	}

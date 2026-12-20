@@ -2,16 +2,18 @@ package torrentparser
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
 var (
 	resolutionX       = regexp.MustCompile(`(?i)[0-9]{3,4}x([0-9]{3,4})`)
-	resolution4k      = regexp.MustCompile(`(?i)\b4k\b`)
-	resolution8k      = regexp.MustCompile(`(?i)\b8k\b`)
 	resolutionGeneral = regexp.MustCompile(`(?i)[0-9]{3,4}[pi]`)
+
+	resolutionNames = newLookup(map[string]any{"4k": string(Resolution4k), "8k": string(Resolution8k)})
 )
 
+// Resolution is the video resolution, named by its height.
 type Resolution string
 
 const (
@@ -25,7 +27,9 @@ const (
 	ResolutionUnknown Resolution = ""
 )
 
-func (r Resolution) Verify() bool {
+// Valid reports whether r is one of the Resolution constants other than
+// ResolutionUnknown.
+func (r Resolution) Valid() bool {
 	switch r {
 	case Resolution480p, Resolution576p, Resolution720p, Resolution1080i, Resolution1080p, Resolution4k, Resolution8k:
 		return true
@@ -34,27 +38,28 @@ func (r Resolution) Verify() bool {
 	}
 }
 
-func (p *parser) GetResolution() Resolution {
-	resolution := p.FindString("resolution", resolutionX, FindStringOptions{
-		Handler: func(str string) string {
-			return strings.ToLower(str) + "p"
-		},
-	})
-	if resolution != "" {
-		return Resolution(resolution)
-	}
-	resolution = p.FindString("resolution", resolutionGeneral, FindStringOptions{
-		Handler: func(str string) string {
-			return strings.ToLower(str)
-		},
-	})
-	if resolution != "" {
-		return Resolution(resolution)
-	}
-	resolution = p.FindString("resolution", resolution4k, FindStringOptions{Value: string(Resolution4k)})
-	if resolution != "" {
-		return Resolution(resolution)
-	}
-	return Resolution(p.FindString("resolution", resolution8k, FindStringOptions{Value: string(Resolution8k)}))
+var (
+	resolutionXRule       = stringRule(FieldResolution, resolutionX, func(s string) string { return s + "p" })
+	resolutionGeneralRule = stringRule(FieldResolution, resolutionGeneral, strings.ToLower)
+)
 
+// Supported resolutions are tried first. The others still get a match, which
+// keeps them out of the title, but build leaves them out of the Torrent.
+var resolutionRules = []rule{
+	onlySupported(resolutionXRule),
+	onlySupported(resolutionGeneralRule),
+	lookupRule(FieldResolution, resolutionNames),
+	resolutionXRule,
+	resolutionGeneralRule,
+}
+
+// onlySupported drops the candidates of r that aren't a supported Resolution.
+func onlySupported(r rule) rule {
+	collect := r.collect
+	r.collect = func(in input) []candidate {
+		return slices.DeleteFunc(collect(in), func(c candidate) bool {
+			return !Resolution(c.value.(string)).Valid()
+		})
+	}
+	return r
 }

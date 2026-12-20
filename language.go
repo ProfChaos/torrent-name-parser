@@ -1,23 +1,20 @@
 package torrentparser
 
-import (
-	"regexp"
-	"strings"
-)
+var languages = newLookup(func() map[string]any {
+	m := words(nil,
+		"rus", "russian", "nl", "dutch", "flemish", "ger", "german",
+		"dubbed", "fr", "french", "truefrench", "subfrench",
+		"vf", "vff", "vfi", "vf2", "vost", "vostf", "vostfr", "vosta",
+		"multi", "multilang", "ita", "italian", "eng", "english",
+		"spa", "spanish", "esp", "latino", "castellano",
+		"jap", "japanese", "jpn", "kor", "korean", "hindi",
+		"chinese", "mandarin", "cantonese", "portuguese", "ptbr",
+		"polish", "pl", "swe", "swedish", "danish", "norwegian", "finnish",
+		"ukr", "ukrainian", "turkish", "arabic", "hebrew", "thai", "vietnamese",
+	)
+	m["multi vf2"] = "multi-vf2"
+	m["pt br"] = "pt-br"
+	return m
+}())
 
-var (
-	languageGeneral = regexp.MustCompile(`(?i)\b(?:RUS|NL|FLEMISH|GERMAN|DUBBED|FR(?:ENCH)?|Truefrench|VF(?:[FI])|VOST(?:(?:F(?:R)?)|A)?|SUBFRENCH|MULTi(?:Lang|-VF2)?|ITA(?:LIAN)?|(?:iTALiAN)|Eng)\b`)
-)
-
-func (p *parser) GetLanguages() []string {
-	return p.FindStrings("languages", languageGeneral, FindStringsOptions{
-		Handler: func(strs []string) []string {
-			lowerStrs := make([]string, len(strs))
-			for i, str := range strs {
-				lowerStrs[i] = strings.ToLower(str)
-			}
-
-			return lowerStrs
-		},
-	})
-}
+var languageRules = []rule{lookupRule(FieldLanguages, languages)}

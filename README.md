@@ -2,9 +2,7 @@
 
 Torrent name parser in Go
 
-Do feel free to create issues with sane names that fail to parse properly
-
-I've done a little clean up and increased the test coverage to ~95%
+Do feel free to create issues with sane names that fail to parse properly. To add one as a test case, add a line to [testdata/corpus.jsonl](testdata/corpus.jsonl).
 
 ## Usage
 
@@ -22,23 +20,21 @@ import (
 )
 
 func main() {
-  torrent, err := tnp.ParseName("blade.runner.2049.2017.2160p.uhd.bluray.x265-terminal.mkv")
-  if err != nil {
-    fmt.Println(err)
-    return
-  }
+  torrent := tnp.Parse("blade.runner.2049.2017.2160p.uhd.bluray.x265-terminal.mkv")
 
-  fmt.Printf("%+#v\n", torrent)
   fmt.Println(torrent.Title)
+  fmt.Println(torrent.ContentType, torrent.Year, torrent.Resolution, torrent.Source, torrent.Codec)
 }
 ```
 
 Output:
 
 ```sh
-torrentparser.Torrent{Title:"blade runner 2049", AlternativeTitle:"", ContentType:1, Year:2017, Resolution:"4k", Extended:false, Unrated:false, Proper:false, Repack:false, Convert:false, Hardcoded:false, Retail:false, Remastered:false, Region:"", Container:"mkv", Source:"bluray", Codec:"x265", Audio:"", Group:"terminal", Season:-1, Seasons:[]int(nil), Episode:0, Languages:[]string(nil), Hdr:false, HdrTypes:[]string(nil), ColorDepth:"", Date:""}
 blade runner 2049
+Movie 2017 2160p bluray x265
 ```
+
+`ParseDetailed` also returns which part of the name each value came from. A `Torrent` can be stored in a database column as JSON: it implements `sql.Scanner` and `driver.Valuer`.
 
 ### Binary
 
@@ -50,18 +46,24 @@ go install github.com/ProfChaos/torrent-name-parser/cmd/tnp@latest
 tnp blade.runner.2049.2017.2160p.uhd.bluray.x265-terminal.mkv
 ```
 
+<!-- begin:cli -->
 ```json
-{"title":"blade runner 2049","alternativeTitle":"","contentType":1,"year":2017,"resolution":"4k","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"region":"","container":"mkv","source":"bluray","codec":"x265","audio":"","group":"terminal","season":-1,"seasons":null,"episode":0,"languages":null,"hdr":false,"hdrTypes":null,"colorDepth":"","date":""}
+{"title":"blade runner 2049","alternativeTitle":"","contentType":"movie","year":2017,"resolution":"2160p","extended":false,"unrated":false,"proper":false,"repack":false,"convert":false,"hardcoded":false,"retail":false,"remastered":false,"remux":false,"region":"","container":"mkv","source":"bluray","codec":"x265","audio":"","channels":"","atmos":false,"group":"terminal","seasons":null,"episodes":null,"languages":null,"hdr":false,"hdrTypes":null,"colorDepth":"","date":""}
 ```
+<!-- end:cli -->
 
 #### Debug
 
 If you want to check where in the name the parser found a certain value you can use the debug flag. This will highlight the text for each property.
 
 ```bash
-tnp blade.runner.2049.2017.2160p.uhd.bluray.x265-terminal.mkv -debug
+tnp -debug blade.runner.2049.2017.2160p.uhd.bluray.x265-terminal.mkv
 ```
 
 Output:
 
-![cli](docs/cli.png)
+![Debug output with each match in its own color](docs/cli.svg)
+
+## License
+
+[MIT](LICENSE). Some regular expressions come from another project, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

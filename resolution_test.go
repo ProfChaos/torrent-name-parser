@@ -2,7 +2,7 @@ package torrentparser
 
 import "testing"
 
-func TestParser_GetResolution(t *testing.T) {
+func TestResolution(t *testing.T) {
 	tests := []struct {
 		name string
 		want Resolution
@@ -31,12 +31,23 @@ func TestParser_GetResolution(t *testing.T) {
 			name: "[BlurayDesuYo] Shingeki no Kyojin (Season 3) 38 (BD 1920x1080 10bit FLAC) [619BE7E0].mkv",
 			want: "1080p",
 		},
+		{
+			name: "Movie.2019.1920x800.1080p.BluRay.x264-GRP",
+			want: "1080p",
+		},
+		{
+			name: "Movie.2019.1920x800.4K.BluRay.x264-GRP",
+			want: "2160p",
+		},
+		{
+			name: "Movie.2019.1920x800.BluRay.x264-GRP",
+			want: "",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.Resolution; got != tt.want {
-				t.Errorf("Parser.GetResolution() = %v, want %v", got, tt.want)
+			if got := Parse(tt.name).Resolution; got != tt.want {
+				t.Errorf("Resolution = %q, want %q", got, tt.want)
 			}
 		})
 	}

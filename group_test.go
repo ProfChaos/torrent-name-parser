@@ -2,7 +2,7 @@ package torrentparser
 
 import "testing"
 
-func TestParser_GetGroup(t *testing.T) {
+func TestGroup(t *testing.T) {
 	tests := []struct {
 		name string
 		want string
@@ -39,12 +39,31 @@ func TestParser_GetGroup(t *testing.T) {
 			name: "sons.of.anarchy.s05e10.480p.BluRay.x264-GAnGSteR",
 			want: "GAnGSteR",
 		},
+		{
+			name: "Movie 2019 1080p WEB-DL",
+			want: "",
+		},
+		{
+			name: "Spider-Man No Way Home 2021 1080p WEB-DL",
+			want: "",
+		},
+		{
+			name: "Movie.2019.1080p.WEB-DL.mkv",
+			want: "",
+		},
+		{
+			name: "Movie 2019 1080p Blu-Ray",
+			want: "",
+		},
+		{
+			name: "[SubsPlease] Anime Title - 01 (1080p) WEB-DL",
+			want: "SubsPlease",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p, _ := ParseName(tt.name)
-			if got := p.Group; got != tt.want {
-				t.Errorf("Parser.GetGroup() = %v, want %v", got, tt.want)
+			if got := Parse(tt.name).Group; got != tt.want {
+				t.Errorf("Group = %q, want %q", got, tt.want)
 			}
 		})
 	}

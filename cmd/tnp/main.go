@@ -1,3 +1,4 @@
+// Command tnp parses a torrent name and prints the result as JSON.
 package main
 
 import (
@@ -5,40 +6,38 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 
 	tnp "github.com/ProfChaos/torrent-name-parser"
 )
 
-var (
-	flags = flag.NewFlagSet("tnp", flag.ExitOnError)
-	debug = flags.Bool("debug", false, "Debug the parser")
-)
-
 func main() {
-	if len(os.Args) < 2 {
-		fmt.Println("Usage: tnp <torrent name> [-debug]")
+	debug := flag.Bool("debug", false, "show which part of the name each value came from")
+	flag.Usage = func() {
+		fmt.Fprintln(flag.CommandLine.Output(), "Usage: tnp [-debug] <torrent name>")
+		flag.PrintDefaults()
+	}
+	flag.Parse()
+
+	if flag.NArg() == 0 {
+		flag.Usage()
+		os.Exit(2)
+	}
+	// An unquoted name arrives as several arguments
+	name := strings.Join(flag.Args(), " ")
+
+	if *debug {
+		if err := tnp.DebugParser(os.Stdout, name); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
 		return
 	}
 
-	err := flags.Parse(os.Args[2:])
+	b, err := json.Marshal(tnp.Parse(name))
 	if err != nil {
-		panic(err)
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
-
-	if debug != nil && *debug {
-		tnp.DebugParser(os.Args[1])
-		return
-	}
-
-	torrent, err := tnp.ParseName(os.Args[1])
-	if err != nil {
-		panic(err)
-	}
-
-	b, err := json.Marshal(torrent)
-	if err != nil {
-		panic(err)
-	}
-
 	fmt.Println(string(b))
 }
