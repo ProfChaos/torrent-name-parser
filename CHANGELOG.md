@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.6.0 (unreleased)
+## v0.6.0 (2026-12-20)
 
 This release changes the API and the JSON output. There is no compatibility
 layer for v0.5.
