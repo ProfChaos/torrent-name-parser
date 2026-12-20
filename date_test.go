@@ -73,6 +73,15 @@ func TestParser_GetYear(t *testing.T) {
 		}, {
 			name: "[BlurayDesuYo] Shingeki no Kyojin (Season 3) 38 (BD 1920x1080 10bit FLAC) [619BE7E0].mkv",
 			want: 0,
+		}, {
+			name: "Movie.2019.5555.1080p",
+			want: 2019,
+		}, {
+			name: "movie_2019_5555_1080p",
+			want: 2019,
+		}, {
+			name: "1492.Conquest.of.Paradise.1992.1080p",
+			want: 1992,
 		},
 	}
 	for _, tt := range tests {

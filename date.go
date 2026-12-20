@@ -9,9 +9,9 @@ import (
 
 var (
 	dateDate = regexp.MustCompile(`(?:^|[\W_])((?:19|20)\d{2}[-. _](?:0[1-9]|1[0-2])[-. _](?:0[1-9]|[12]\d|3[01]))(?:[\W_]|$)`)
-	dateYear = regexp.MustCompile(`(?i)(?:\[|\(|\b)(\d{4})(?:\]|\)|\b)`)
+	dateYear = regexp.MustCompile(`(?i)(?:\[|\(|\b)((?:19|20)\d{2})(?:\]|\)|\b)`)
 
-	dateYearUnderscore = regexp.MustCompile(`(?:^|_)(?:\d{4}_)*(\d{4})(?:_|$)`)
+	dateYearUnderscore = regexp.MustCompile(`(?:^|_)(?:\d{4}_)*((?:19|20)\d{2})(?:_|$)`)
 
 	dateSeparators = strings.NewReplacer(".", "-", " ", "-", "_", "-")
 )

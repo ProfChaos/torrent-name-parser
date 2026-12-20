@@ -2,6 +2,7 @@ package torrentparser
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -34,8 +35,28 @@ func (r Resolution) Verify() bool {
 	}
 }
 
+var (
+	resolutionXRule       = stringRule(FieldResolution, resolutionX, func(s string) string { return s + "p" })
+	resolutionGeneralRule = stringRule(FieldResolution, resolutionGeneral, strings.ToLower)
+)
+
+// Supported resolutions are tried first. The others still get a match, which
+// keeps them out of the title, but build leaves them out of the Torrent.
 var resolutionRules = []rule{
-	stringRule(FieldResolution, resolutionX, func(s string) string { return strings.ToLower(s) + "p" }),
-	stringRule(FieldResolution, resolutionGeneral, strings.ToLower),
+	onlySupported(resolutionXRule),
+	onlySupported(resolutionGeneralRule),
 	lookupRule(FieldResolution, resolutionNames),
+	resolutionXRule,
+	resolutionGeneralRule,
+}
+
+// onlySupported drops the candidates of r that aren't a supported Resolution.
+func onlySupported(r rule) rule {
+	collect := r.collect
+	r.collect = func(in input) []candidate {
+		return slices.DeleteFunc(collect(in), func(c candidate) bool {
+			return !Resolution(c.value.(string)).Verify()
+		})
+	}
+	return r
 }

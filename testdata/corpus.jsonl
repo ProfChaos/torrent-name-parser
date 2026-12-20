@@ -46,4 +46,10 @@
 {"name": "Show.Name.S01.E05.720p", "title": "Show Name", "contentType": "tv", "resolution": "720p", "seasons": [1], "episodes": [5]}
 {"name": "Show_Name_S02_E10_1080p", "title": "Show Name", "contentType": "tv", "resolution": "1080p", "seasons": [2], "episodes": [10]}
 {"name": "Show.Name.S01E01-E03.1080p.WEB-DL.H264-GRP.mkv", "title": "Show Name", "contentType": "tv", "resolution": "1080p", "container": "mkv", "source": "web-dl", "codec": "h264", "group": "GRP", "seasons": [1], "episodes": [1, 2, 3]}
+{"name": "Movie.2019.1920x800.1080p.BluRay.x264-GRP", "title": "Movie", "contentType": "movie", "year": 2019, "resolution": "1080p", "source": "bluray", "codec": "x264", "group": "GRP"}
+{"name": "Keep.12.Going.1080p.mkv", "title": "Keep 12 Going", "contentType": "movie", "resolution": "1080p", "container": "mkv"}
+{"name": "Some.Movie.360p.x264-GRP", "title": "Some Movie", "contentType": "movie", "codec": "x264", "group": "GRP"}
+{"name": "Movie.2019.5555.1080p", "title": "Movie", "contentType": "movie", "year": 2019, "resolution": "1080p"}
+{"name": "[SubsPlease] One Piece - 1015 (1080p) [ABCD].mkv", "title": "One Piece", "contentType": "tv", "resolution": "1080p", "container": "mkv", "group": "SubsPlease", "episodes": [1015]}
+{"name": "Blade Runner - 2049 (2017) 1080p", "title": "Blade Runner - 2049", "contentType": "movie", "year": 2017, "resolution": "1080p"}
 {"name": "[Group] Show Name - 01-03 [720p].mkv", "title": "Show Name", "contentType": "tv", "resolution": "720p", "container": "mkv", "group": "Group", "episodes": [1, 2, 3]}

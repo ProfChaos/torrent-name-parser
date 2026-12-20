@@ -131,6 +131,17 @@ func TestParser_GetSeasonsNoEpisodes(t *testing.T) {
 			name: "The Boondocks Season 1, 2 & 3",
 			want: []int{1, 2, 3},
 		},
+		{name: "Show S01-S02-S03 1080p", want: []int{1, 2, 3}},
+		{name: "Show S01, S02, S03 1080p", want: []int{1, 2, 3}},
+		{name: "Show S01, S03 1080p", want: []int{1, 3}},
+		{name: "Show S01 & S03 1080p", want: []int{1, 3}},
+		{name: "Show S01, S03-S05 1080p", want: []int{1, 3, 4, 5}},
+		{name: "Show Season 1-2-3 1080p", want: []int{1, 2, 3}},
+		{name: "Show Seasons 1, 3-5 1080p", want: []int{1, 3, 4, 5}},
+		{name: "Show Season 1 and 3 1080p", want: []int{1, 3}},
+		{name: "Show Season 1 + 2 + 3 1080p", want: []int{1, 2, 3}},
+		{name: "Show Season 1, 2 - 1 1080p", want: []int{1, 2}},
+		{name: "Show S03-S01 1080p", want: []int{3, 1}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -248,6 +259,24 @@ func TestMultipleEpisodes(t *testing.T) {
 		{name: "Show.S01E05-E03.720p.x264-GRP", want: []int{5}, group: "GRP"},
 		{name: "Show.S01E05-S02E10.720p.x264-GRP", want: []int{5}, group: "GRP"},
 		{name: "Show.S01E05-GRP2", want: []int{5}, group: "GRP2"},
+		{name: "Show.S01E05-2019.720p", want: []int{5}},
+		{name: "Keep.12.Going.1080p.mkv", want: nil},
+		{name: "Step.2.Something.1080p.mkv", want: nil},
+		{name: "Blade Runner - 2049 (1080p)", want: nil},
+
+		// The word episode after a season, an underscore or in French
+		{name: "Show.S01Ep05.720p", want: []int{5}},
+		{name: "Show.S01Ep05-S01Ep07.720p", want: []int{5, 6, 7}},
+		{name: "show_ep05_720p", want: []int{5}},
+		{name: "Show épisode 5 720p", want: []int{5}},
+
+		// Four digits
+		{name: "Show.S01E1015.1080p.mkv", want: []int{1015}},
+		{name: "Show.S01E1015-E1017.1080p.mkv", want: []int{1015, 1016, 1017}},
+		{name: "Show.S01E1015-1016.1080p.mkv", want: []int{1015, 1016}},
+		{name: "Show.S01E999-E1001.1080p.mkv", want: []int{999, 1000, 1001}},
+		{name: "Show.Episode.1015.1080p.mkv", want: []int{1015}},
+		{name: "[Group] One Piece - 1015 (1080p) [ABCD].mkv", want: []int{1015}, group: "Group"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

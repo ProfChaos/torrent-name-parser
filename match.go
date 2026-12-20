@@ -80,7 +80,8 @@ type Match struct {
 	Start, End int
 	// Value is the parsed value: Source, Codec or Audio for those fields, an
 	// int for FieldYear, []int for FieldSeasons and FieldEpisodes, true for
-	// the flags and a string for the rest.
+	// the flags and a string for the rest. A FieldResolution that fails
+	// Resolution.Verify, like 800p, is left out of the Torrent.
 	Value any
 }
 
