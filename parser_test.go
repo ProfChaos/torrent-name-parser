@@ -216,7 +216,7 @@ var benchCorpus = []string{
 
 func BenchmarkParse(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; b.Loop(); i++ {
+	for i := 0; i < b.N; i++ {
 		_ = Parse(benchCorpus[i%len(benchCorpus)])
 	}
 }

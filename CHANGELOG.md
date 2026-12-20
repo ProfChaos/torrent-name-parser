@@ -23,7 +23,6 @@ layer for v0.5.
   `FindStringsOptions` types are gone.
 - `Scan` replaces the whole `Torrent` instead of keeping fields that are missing
   from the JSON, and leaves it unchanged on an error.
-- Go 1.27.5 or later is required.
 
 ### Breaking: values and JSON
 
@@ -51,6 +50,7 @@ Parse the names again, or convert the stored JSON first: `0` is `"tv"`, `1` is
 ### Added
 
 - An MIT license.
+- Support for Go 1.22 and later. v0.5 needed Go 1.25.
 - `ParseDetailed` also returns which part of the name each value came from.
 - Episode ranges and lists, such as `S01E01-E03` and `S01E01E02`, and episode
   numbers of four digits.
