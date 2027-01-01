@@ -21,10 +21,10 @@ var (
 var groupRules = []rule{
 	needs(stringRule(FieldGroup, groupDZon3, nil), "d-z0n3"),
 	needs(nameRule(FieldGroup, groupsEndingInHD), "-hd"),
-	unlessEpisodes(unlessEndsWithTag(nameRule(FieldGroup, func(name string) []candidate {
+	unlessInRange(unlessEndsWithTag(nameRule(FieldGroup, func(name string) []candidate {
 		return withoutClosingBracket(regexMatches(name, groupEnd))
 	}))),
-	unlessEpisodes(unlessEndsWithTag(nameRule(FieldGroup, func(name string) []candidate {
+	unlessInRange(unlessEndsWithTag(nameRule(FieldGroup, func(name string) []candidate {
 		return unlessTitleContinues(name, regexMatches(name, groupStart))
 	}))),
 	stringRule(FieldGroup, groupBracketStart, nil),
@@ -72,15 +72,17 @@ func trimClosingBracket(s string) string {
 	return strings.TrimRight(s, ")]")
 }
 
-// unlessEpisodes drops group candidates of r that are part of an episode
-// range, like the E02 in Show.S01E01-E02.mkv.
-func unlessEpisodes(r rule) rule {
+// unlessInRange drops group candidates of r that are part of a list or range of
+// seasons or episodes, like the S03 in Show.S01-S03.mkv or the E02 in
+// Show.S01E01-E02.mkv.
+func unlessInRange(r rule) rule {
 	collect := r.collect
 	r.collect = func(in input) []candidate {
 		return slices.DeleteFunc(collect(in), func(c candidate) bool {
-			// Looking for episodes is slow, and most groups don't end in a digit
+			// Looking for ranges is slow, and most groups don't end in a digit
 			last := in.name[c.claim.end-1]
-			return last >= '0' && last <= '9' && inMultipleEpisodes(in, c.claim)
+			return last >= '0' && last <= '9' &&
+				(inMultiple(seasonRules, in, c.claim) || inMultiple(episodeRules, in, c.claim))
 		})
 	}
 	return r

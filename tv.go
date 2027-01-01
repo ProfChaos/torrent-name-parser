@@ -217,9 +217,10 @@ func sameNumber(a, b string) bool {
 	return strings.TrimLeft(a, "0") == strings.TrimLeft(b, "0")
 }
 
-// inMultipleEpisodes reports whether s overlaps a match of several episodes.
-func inMultipleEpisodes(in input, s span) bool {
-	for _, r := range episodeRules {
+// inMultiple reports whether s overlaps a match of several numbers by one of
+// rules, which are seasonRules or episodeRules.
+func inMultiple(rules []rule, in input, s span) bool {
+	for _, r := range rules {
 		for _, c := range r.collect(in) {
 			if len(c.value.([]int)) > 1 && c.claim.overlaps(s) {
 				return true

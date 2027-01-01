@@ -45,6 +45,7 @@
 {"name": "Movie.FRENCH.1080p.WEB-DL", "title": "Movie", "contentType": "movie", "resolution": "1080p", "source": "web-dl", "languages": ["french"]}
 {"name": "Show.Name.S01.E05.720p", "title": "Show Name", "contentType": "tv", "resolution": "720p", "seasons": [1], "episodes": [5]}
 {"name": "Show_Name_S02_E10_1080p", "title": "Show Name", "contentType": "tv", "resolution": "1080p", "seasons": [2], "episodes": [10]}
+{"name": "Quillhaven.S01-S03", "title": "Quillhaven", "contentType": "tv", "seasons": [1, 2, 3]}
 {"name": "Show.Name.S01E01-E03.1080p.WEB-DL.H264-GRP.mkv", "title": "Show Name", "contentType": "tv", "resolution": "1080p", "container": "mkv", "source": "web-dl", "codec": "h264", "group": "GRP", "seasons": [1], "episodes": [1, 2, 3]}
 {"name": "Movie.2019.1920x800.1080p.BluRay.x264-GRP", "title": "Movie", "contentType": "movie", "year": 2019, "resolution": "1080p", "source": "bluray", "codec": "x264", "group": "GRP"}
 {"name": "Retail.Therapy.2019.1080p.WEB.x264-GRP", "title": "Retail Therapy", "contentType": "movie", "year": 2019, "resolution": "1080p", "source": "web", "codec": "x264", "group": "GRP"}

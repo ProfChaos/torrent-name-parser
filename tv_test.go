@@ -156,6 +156,41 @@ func TestSeasonsWithoutEpisodes(t *testing.T) {
 	}
 }
 
+// The end of a season range at the end of the name isn't the group.
+func TestSeasonRangeOrGroup(t *testing.T) {
+	tests := []struct {
+		name  string
+		title string
+		want  []int
+		group string
+	}{
+		{name: "Quillhaven.S01-S03", title: "Quillhaven", want: []int{1, 2, 3}},
+		{name: "Quillhaven.S01-S03.mkv", title: "Quillhaven", want: []int{1, 2, 3}},
+		{name: "Quillhaven.S01-S03.1080p.mkv", title: "Quillhaven", want: []int{1, 2, 3}},
+		{name: "Quillhaven (S01-S03)", title: "Quillhaven", want: []int{1, 2, 3}},
+		{name: "Quillhaven.Season.1-3.mkv", title: "Quillhaven", want: []int{1, 2, 3}},
+		{name: "Quillhaven.S01-S03-QH7.mkv", title: "Quillhaven", want: []int{1, 2, 3}, group: "QH7"},
+		{name: "Quillhaven.S01-QH7.mkv", title: "Quillhaven", want: []int{1}, group: "QH7"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := Parse(tt.name)
+			if p.Title != tt.title {
+				t.Errorf("Title = %q, want %q", p.Title, tt.title)
+			}
+			if p.ContentType != TV {
+				t.Errorf("ContentType = %v, want %v", p.ContentType, TV)
+			}
+			if diff := cmp.Diff(tt.want, p.Seasons); diff != "" {
+				t.Errorf("Seasons diff -want +got: %s", diff)
+			}
+			if p.Group != tt.group {
+				t.Errorf("Group = %q, want %q", p.Group, tt.group)
+			}
+		})
+	}
+}
+
 func TestSingleEpisode(t *testing.T) {
 	tests := []struct {
 		name string

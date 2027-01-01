@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A season range at the end of a name, as in `Show.S01-S03.mkv`, is no longer
+  read as a group.
+
 ## v0.6.0 (2026-12-20)
 
 This release changes the API and the JSON output. There is no compatibility
